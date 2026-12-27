@@ -1,6 +1,6 @@
 {
-"v": 1798402832,
-"nome": "27/12 17h20",
+"v": 1798403828,
+"nome": "27/12 17h37",
 "app": 1,
 "arquivos": {
 "app.js": "bdd074292fe3bc16abe55f84cd89e5fcc8c46977204fadc959b38da2091dfa71",
@@ -508,8 +508,8 @@
 "img/x_ovo.webp": "2b282f5dd49f4237ab27df11244d239f78e2e873ae3e60e31b1046e8e41f89e7",
 "img/x_torre.jpg": "9983fd4e94ab58baf39f0218f09634fcde4d04760c8bac642ad2ca049dc2e69e",
 "index.html": "372a91877c3c38c269dbbbe6dcb2fe3ad62aaf5cea57917e5052b87e2538910d",
-"jogo.js": "d2d6246ea6c9ed42bf0fc24adae2fe12aa524a6d675f74634f3a404dc8753875",
+"jogo.js": "bbbb7f70a24aa00093a125f82e78fb2fc141dc090e5d27d964e1024337e8a593",
 "retratos.js": "823eae2deba4bbe0d82e39bf72f8584ea74c882c917093c41d0eb72b16334c53",
-"tela.js": "3fe698f575baf5321d34f8ee2a8018297b4692213ae841a817cb1e2c582dd238"
+"tela.js": "0631fdcf74d0d74bffd0b6be5c9958f9681f87cc790cc08b02e77c4ed96b8e85"
 }
 }
