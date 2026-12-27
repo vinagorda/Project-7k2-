@@ -5,8 +5,10 @@ try{Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{Celular.co
 const lig=()=>localStorage.getItem('app-avisos')!=='0';let nova=0,sumiu=0;
 // segundos até toda a fila de um tipo terminar, com as vagas que existem hoje
 const fimFila=est=>{const n=nVagas(est),l=jobsDe(est).map(j=>segJob(j)*j.q-j.ac);if(!l.length)return 0;const v=Array(n).fill(0);for(const x of l){const i=v.indexOf(Math.min(...v));v[i]+=x}return Math.max(...v)};
-window.appPlano=()=>{if(!s.criado||s.entre||!lig())return[];const o=[],ag=Date.now(),p=(seg,t,x)=>{if(seg>60&&seg<30*86400)o.push({q:Math.round(ag+seg*1000),t,x})};
- const f=custoQi()-s.qi;if(f>0)p(f/taxaQi(),'Seu Qi está cheio',(s.n+1)%10===0?'A tribulação espera por você.':'Entre para fazer o Breakthrough.');
+// segundos até o Qi encher. Adianta o tempo em uma cópia do personagem, porque os manuais evoluem enquanto a pessoa está fora e o Qi acelera
+const fimQi=mx=>{const j=s,m=mudo,u=mudou;let t=0;try{s=JSON.parse(JSON.stringify(j));mudo=true;sujo();const alvo=custoQi();while(t<mx){const d=Math.min(180,mx-t),q=taxaQi(),x=(alvo-s.qi)/q;if(x<=d){t+=x;break}s.qi+=q*d;t+=d;const b=Math.min(d,s.bst||0);s.bst=(s.bst||0)-b;ganhaXpMan(manTreino(),taxaMan(false)*(d+b*(LICAO.mult-1)));for(const p of s.placas)p.r-=d;if(s.placas.some(p=>p.r<=0)){s.placas=s.placas.filter(p=>p.r>0);sujo()}}}finally{s=j;mudo=m;sujo();mudou=u}return Math.min(t,mx)};
+window.appPlano=()=>{if(!s.criado||s.entre||!lig())return[];const o=[],ag=Date.now(),p=(seg,t,x)=>{if(seg>60&&seg<=30*86400)o.push({q:Math.round(ag+seg*1000),t,x})};
+ const mx=BAL.offlineHoras*3600,f=s.qi>=custoQi()?0:fimQi(mx);if(f)f<mx?p(f,'Seu Qi está cheio',(s.n+1)%10===0?'A tribulação espera por você.':'Entre para fazer o Breakthrough.'):p(mx,'Seu Qi parou de encher',`Você está há ${BAL.offlineHoras>48?Math.round(BAL.offlineHoras/24)+" dias":BAL.offlineHoras+" horas"} fora. Entre um instante para continuar juntando.`);
  p(fimFila(false),'Criações prontas','Tudo que estava na bancada terminou.');p(fimFila(true),'Estudos terminados','Veja o que você descobriu.');
  if(s.via)p(s.via.r,'Você chegou','Sua viagem terminou: '+CID[s.via.para][0]+'.');
  const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);p((d-ag)/1000,'Diárias renovadas','Tem presente e missões novas esperando.');return o};
@@ -17,4 +19,4 @@ window.appProcurou=(r,pediu)=>{if(r===1){nova=1;if(pediu)troca();else avisa('Ver
 window.appCfg=()=>`<h3>Aplicativo</h3><p class="s">Versão ${Celular.versao()}. O jogo se atualiza sozinho.</p><div class="g2"><button data-a="app:avisos" class="${lig()?'on':''}" aria-pressed="${lig()}">Notificações: ${lig()?'sim':'não'}</button><button data-a="app:teste">Testar em 10 s</button><button data-a="app:procura">${nova?'Atualizar agora':'Procurar atualização'}</button><button data-a="app:ajustes">Ajustes do Android</button></div>${Celular.podeAvisar()?'':'<p class="s" style="color:var(--rub)">O Android está bloqueando as notificações. Abra Ajustes do Android e permita.</p>'}<p class="s">Se os avisos não chegarem, em Ajustes do Android deixe a bateria <b>sem restrições</b> e ligue o <b>início automático</b>.</p>`;
 window.appFaz=a=>{if(a==='avisos'){localStorage.setItem('app-avisos',lig()?'0':'1');appSaiu()}if(a==='teste'){Celular.teste();avisa('Feche o app agora. O aviso chega em 10 segundos.','ouro')}if(a==='procura'){if(nova)troca();else{Celular.procura();avisa('Procurando…')}}if(a==='ajustes')Celular.ajustes()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sumiu=Date.now();setTimeout(appSaiu)}else if(sumiu&&Date.now()-sumiu>30000)troca()});
-setInterval(()=>{if(!document.hidden)appSaiu()},30000)})();
+setInterval(()=>{if(!document.hidden)appSaiu()},120000)})();
