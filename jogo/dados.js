@@ -576,7 +576,7 @@ const MTZ={u:.5,fera:10,taiji:5,custo:n=>Math.round(5+3.7*Math.pow(n+1,.9)),jade
 // ===== bestas exclusivas do Jardim: só nascem no altar e nunca aparecem como monstro. Na lista de pets são i = 100 em diante =====
 // mesmo formato de BESTAS (nome, elementos, tipo, ícone, pintura), mais: o que ela é, estrela de nascença, texto. A pintura ainda é provisória
 const BCEU=[
- ['Pi Xiu, o Guardião da Fortuna',['metal'],9,'lion','leao','Leão alado',3,'Come ouro e nunca devolve. Dorme abraçado ao que você perdeu.'],
+ ['Pi Xiu, o Guardião da Fortuna',['metal'],9,'lion','pixiu','Leão alado',3,'Come ouro e nunca devolve. Dorme abraçado ao que você perdeu.'],
  ['Huo Dou, o Cão que Come Fogo',['fogo'],8,'wolf-head','chacal','Cão de brasa',3,'Apaga incêndios com a boca. Depois soluça faíscas a noite toda.'],
  ['Wen Yao, o Peixe Alado',['agua'],3,'fish-monster','carpa','Peixe voador',3,'Atravessa o mar de nuvens de noite, porque de dia tem vergonha.'],
  ['Fu Zhu, o Cervo de Quatro Galhadas',['madeira'],0,'deer','cervo','Cervo sagrado',3,'Onde ele bebe, o rio aprende o caminho de volta.'],

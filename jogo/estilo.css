@@ -141,7 +141,7 @@ button.st{display:grid;gap:2px}summary{cursor:pointer;min-height:36px;color:var(
 .guia{position:relative;z-index:2}@media(prefers-reduced-motion:reduce){.pisca{animation:none;box-shadow:0 0 0 3px #ffc247aa}}
 
 /* pinturas das bestas */
-.bst img{width:112%;height:112%;object-fit:contain}
+.bst img{width:112%;height:112%;object-fit:contain}.mn{display:block}.bst .mn{width:112%;height:112%}
 .pint{position:relative;height:100%;display:grid;place-items:center}.pint img{height:100%;width:auto;max-width:none;position:relative;animation:respira 3.6s ease-in-out infinite;transform-origin:50% 90%}
 .pint:before{content:"";position:absolute;inset:-12%;background:radial-gradient(closest-side,var(--c),transparent);opacity:var(--f);transform:scale(var(--z));animation:pulsa 2.8s ease-in-out infinite}
 .pint .anel{position:absolute;height:88%;aspect-ratio:1;border-radius:50%;background:conic-gradient(transparent,var(--c),transparent 35%,transparent 50%,var(--c),transparent 85%);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 90%);mask:radial-gradient(closest-side,transparent 88%,#000 90%);opacity:.7;animation:gira 9s linear infinite}
@@ -429,5 +429,5 @@ button.st.petl{display:flex;gap:12px;align-items:center;text-align:left;width:10
 .altar .ovo img{background:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;-webkit-mask:none!important;mask:none!important}.invz{position:absolute;inset:-40px;background:url(img/i_noite.jpg) center/cover;filter:blur(22px) brightness(.45)}
 .altar .ovo{background:none!important;box-shadow:none!important;border:0!important}.altar .ovo img{mix-blend-mode:normal;filter:drop-shadow(0 0 16px #b98cff88)}
 .altar .ovo{overflow:visible!important}
-.rlv{width:603px;height:603px;position:absolute;left:50%;bottom:-66px;margin-left:-301px;max-width:none}.invt{font-style:italic;color:#c9d3ee}
+.rlv.v3{width:760px;height:760px;bottom:-96px;margin-left:-380px}.inv.tem3{touch-action:none}.inv.tem3.fica:after{content:'Arraste para girar';position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font:600 13px Figtree,system-ui,sans-serif;color:#fff;text-shadow:0 1px 5px #000;opacity:0;animation:dica3 4.5s .4s both;pointer-events:none}@keyframes dica3{15%,75%{opacity:.95}to{opacity:0}}.rlv{width:603px;height:603px;position:absolute;left:50%;bottom:-66px;margin-left:-301px;max-width:none}.invt{font-style:italic;color:#c9d3ee}
 .bcat{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:2px 0 8px}.bcat span{display:grid;justify-items:center;gap:3px;text-align:center}.bcat .bst{width:68px!important;height:68px!important;min-height:0}.bcat .nv .bst{filter:brightness(0) opacity(.55)}
