@@ -433,3 +433,5 @@ body:has(>.cenaovo) #app{visibility:hidden}.ivd,.ivn{will-change:opacity}.cenaov
 .bcat{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:2px 0 8px}.bcat span{display:grid;justify-items:center;gap:3px;text-align:center}.bcat .bst{width:68px!important;height:68px!important;min-height:0}.bcat .nv .bst{filter:brightness(0) opacity(.55)}
 
 button.sim small,button.sim small span{color:#0a2b20!important}
+.dorm .rsv{filter:grayscale(.85) brightness(.75)}.dorm .svi>span:last-child{flex:1}
+.invq{transition:opacity .35s}.cenaovo:not(.vai):not(.parado):not(.ja) .invq{opacity:0}
