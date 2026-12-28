@@ -1,12 +1,12 @@
 {
-"v": 1798435471,
-"nome": "28/12 02h24",
+"v": 1798470735,
+"nome": "28/12 12h12",
 "app": 1,
 "arquivos": {
 "app.js": "4b5cbe60a522275b406e812c1244278835fe9ef7bae29324276280d8917a4bfc",
 "dados.js": "f32d6bbcb98bd1b257c8c07a81f6b454aad9bef19c4cab72271c2d77fb92160e",
 "efeitos.js": "7e319d4c8abeed3ec5dceca4717f2de5ca929394184544c3bd0000bdd20f5bf0",
-"estilo.css": "f91e7d82cece9937066f008859a5a46453d299dbf479a36a535a8f5ce44c39be",
+"estilo.css": "98ab558fb2bc76fe8dbb0eef12293fbc1e1eccf2fe742781c68471d7b4559314",
 "fontes.css": "61ee44dcdad61239627e1e7d19fe988179eb5399a86681e9cabf215a9b9e7f1e",
 "fontes/figtree400.woff2": "29b016c45e93baf927a7538aa5a7e21d58fec6ab264f0489a5303b95505908c3",
 "fontes/figtree600.woff2": "9a129c7db1e2fea5cb3fe10a3a3ffb421c08a75447ca6910d152ed934cb4cc81",
@@ -418,6 +418,6 @@
 "index.html": "372a91877c3c38c269dbbbe6dcb2fe3ad62aaf5cea57917e5052b87e2538910d",
 "jogo.js": "b6804ad3eb2cb0f2dacbb742ab2df05666975a37ab0b9bf75ff6c1302728be15",
 "retratos.js": "840406919be24a0e2a9db16c9446d5c8a83a5b1a2793352beaa175a906b416dc",
-"tela.js": "45c6a9ffa0e50e357b79a309208e93e8677c074ffed273cabeeeeacda052650b"
+"tela.js": "432005feeece56393089b5c5ff71092c43b891ffa66c49bfb4d2a1916af0db11"
 }
 }
