@@ -1,6 +1,6 @@
 {
-"v": 1798434941,
-"nome": "28/12 02h15",
+"v": 1798435471,
+"nome": "28/12 02h24",
 "app": 1,
 "arquivos": {
 "app.js": "4b5cbe60a522275b406e812c1244278835fe9ef7bae29324276280d8917a4bfc",
@@ -418,6 +418,6 @@
 "index.html": "372a91877c3c38c269dbbbe6dcb2fe3ad62aaf5cea57917e5052b87e2538910d",
 "jogo.js": "b6804ad3eb2cb0f2dacbb742ab2df05666975a37ab0b9bf75ff6c1302728be15",
 "retratos.js": "840406919be24a0e2a9db16c9446d5c8a83a5b1a2793352beaa175a906b416dc",
-"tela.js": "05ad45c4e310a39e33079a02f21a61f2e15ba54fa71db3c567d0a24d2ba6cfd9"
+"tela.js": "45c6a9ffa0e50e357b79a309208e93e8677c074ffed273cabeeeeacda052650b"
 }
 }

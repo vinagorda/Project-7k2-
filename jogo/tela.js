@@ -778,20 +778,33 @@ const Relevo=(()=>{let cv,g,pr,U={},tt,td,pronto=0,falhou=0,ind=0,cel=null;const
   pinta(o){if(!pronto||!cel||g.isContextLost())return;g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform1i(U.C,0);g.uniform1i(U.D,1);g.uniform1f(U.t,o.t);g.uniform1f(U.yaw,o.yaw);g.uniform1f(U.pit,o.pit);g.uniform1f(U.k,.78);g.uniform2f(U.asp,cel[0],cel[1]);g.uniform1f(U.noite,o.noite);g.uniform1f(U.sil,o.sil);g.uniform3f(U.cor,...o.cor);g.drawElements(g.TRIANGLES,ind,g.UNSIGNED_SHORT,0)}}})();
 const corRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // ---- bestas em 3D de verdade: img/b3_<nome>.js traz a malha (pos int16 x4, normal int8 x4, uv uint16 x2) e b3_<nome>.webp a pintura. f = lado da cabeça (+1 ou -1 no eixo z), y0 = giro de descanso ----
-const M3D={altar:{},pixiu:{y0:-.62,k:1.14}}, bin64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const M3D={altar:{},pixiu:{y0:-.62,k:1.14,
+ // juntas (no tamanho do modelo: comprimento 1, chão em 0): pescoço [x,y,z,alcance], rabo [y,z da raiz,comprimento,0], asa [x,y,z do ombro,1 = tem], faixa da asa [y de, y até, x de, x até], pata da frente [x,y,z,1 = tem]
+ g:[[0,.27,.17,.11],[.27,-.12,.38,1],[.135,.27,.35,1],[.205,.35,.128,.158],[.065,.19,.29,1]]}}, bin64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 window.MODELO=(n,d)=>{if(M3D[n])M3D[n].d=d};
 const Vivo=(()=>{let cv,g,ps,pb,pc,po,oc=null,falhou=0,m=null,fb,ts,cu=null;const SM=1024;
- const COM=`uniform float t,vida;uniform vec3 L,LX,LY;uniform vec2 yw;
- vec3 mexe(vec3 v){float re=sin(t*1.8);v.x*=1.+.022*re*smoothstep(.12,.32,v.y);v.y+=.007*re*smoothstep(.15,.5,v.y);
-  float r=smoothstep(.20,.52,-v.z)*smoothstep(.13,.24,v.y);v.x+=sin(t*1.9-r*2.2)*.085*r*r;v.y+=sin(t*1.25-r)*.022*r*r;
-  float c=smoothstep(.10,.27,v.z)*smoothstep(.24,.40,v.y),a=(sin(t*.7)*.13+sin(t*1.9)*.02)*c*vida,b=(sin(t*.93+1.)*.055)*c*vida;vec3 o=vec3(0.,.30,.14),q=v-o;q=vec3(q.x*cos(a)+q.z*sin(a),q.y,q.z*cos(a)-q.x*sin(a));q=vec3(q.x,q.y*cos(b)-q.z*sin(b),q.z*cos(b)+q.y*sin(b));return q+o;}
+ const MEX=`uniform vec4 G[5],cab,cor2;uniform vec4 asa;
+ void ry(inout vec3 v,float a){float c=cos(a),s=sin(a);v=vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);}void rx(inout vec3 v,float a){float c=cos(a),s=sin(a);v=vec3(v.x,v.y*c-v.z*s,v.z*c+v.y*s);}void rz(inout vec3 v,float a){float c=cos(a),s=sin(a);v=vec3(v.x*c-v.y*s,v.y*c+v.x*s,v.z);}
+ // cab = cabeça (giro, inclinação, tombo, respiração) · asa = (abertura, batida, rabo de lado, rabo para cima) · cor2 = corpo (agachar, balanço, pata, 0)
+ vec3 mexe(vec3 v,inout vec3 n){vec3 p0=v;float l=sign(v.x),wa=0.;
+  // asas: abrem no ombro, como um portão, e batem
+  if(G[2].w>0.){float w=smoothstep(G[3].z,G[3].w,abs(v.x))*smoothstep(G[3].x-.02,G[3].x+.012,v.y)*(1.-smoothstep(G[3].y,G[3].y+.02,v.y))*(1.-smoothstep(G[2].z+.03,G[2].z+.09,v.z));wa=w;vec3 o=vec3(G[2].x*l,G[2].yz),q=v-o;float d=clamp((G[2].z-v.z)/.3,0.,1.);rz(q,l*asa.y*w*(.35+.65*d));rz(n,l*asa.y*w);ry(q,-l*asa.x*w);ry(n,-l*asa.x*w);q.y+=asa.x*w*d*.07;v=q+o;}
+  // rabo: curva que cresce até a ponta, com onda
+  if(G[1].w>0.){float s=clamp((G[1].y-v.z)/G[1].z,0.,1.2);if(s>0.){vec3 o=vec3(0.,G[1].x,G[1].y),q=v-o;float a=asa.z*s+sin(t*2.3-s*2.6)*.26*s,b=asa.w*s+sin(t*1.6-s*2.)*.12*s;ry(q,a);rx(q,b);ry(n,a);rx(n,b);v=q+o;}}
+  // pata da frente (a da esquerda de quem olha de frente)
+  if(G[4].w>0.&&cor2.z!=0.){float w=smoothstep(.0,.03,-v.x)*(1.-smoothstep(G[4].y-.09,G[4].y,v.y))*smoothstep(G[4].z-.10,G[4].z-.05,v.z);vec3 o=vec3(-G[4].x,G[4].yz),q=v-o;rx(q,-cor2.z*w);rx(n,-cor2.z*w);v=q+o;v.y+=cor2.z*w*.05;}
+  // cabeça e pescoço, com a juba acompanhando aos poucos
+  {vec3 o=G[0].xyz,q=v-o;float w=smoothstep(.058,.058+G[0].w,q.y+.35*q.z)*(1.-wa);rz(q,cab.z*w);rx(q,-cab.y*w);ry(q,cab.x*w);rz(n,cab.z*w);rx(n,-cab.y*w);ry(n,cab.x*w);v=q+o;}
+  // corpo: respira, balança o peso e agacha; as patas não saem do chão
+  float al=smoothstep(.03,.30,p0.y),tr=1.-smoothstep(.30,.50,abs(p0.z-.12));v.x*=1.+cab.w*.045*al*tr;v.y+=cab.w*.012*al;v.y-=cor2.x*.085*smoothstep(.02,.20,p0.y);v.z+=cor2.x*.02*al;v.x+=cor2.y*.022*al;return v;}
+ vec3 mexe(vec3 v){vec3 n=vec3(0.,1.,0.);return mexe(v,n);}`, COM0=`uniform float t;uniform vec3 L,LX,LY;uniform vec2 yw;
  vec3 gira(vec3 v){return vec3(v.x*yw.x+v.z*yw.y,v.y,v.z*yw.x-v.x*yw.y);}
  uniform float k;vec3 luz(vec3 w){vec3 q=w-vec3(0.,.28*k,0.);return vec3(dot(q,LX),dot(q,LY),-dot(q,L))/(.86*k);}
  uniform vec2 pt,cw;
- vec4 olha(vec3 a){vec3 w=vec3(a.x*cw.x+a.z*cw.y,a.y,a.z*cw.x-a.x*cw.y),v=vec3(w.x,w.y*pt.x-w.z*pt.y,w.z*pt.x+w.y*pt.y);float p=1.-v.z*.26;return vec4(v.x,v.y-.627*p,-v.z*.3*p,p);}`;
- const VB='#version 300 es\nprecision highp float;in vec4 p;in vec4 n;in vec2 u;out vec2 uv;out vec3 N,W,Q;'+COM+'void main(){vec3 w=gira(mexe(p.xyz))*k;uv=u;N=gira(n.xyz);W=w;Q=p.xyz;gl_Position=olha(w);}';
+ vec4 olha(vec3 a){vec3 w=vec3(a.x*cw.x+a.z*cw.y,a.y,a.z*cw.x-a.x*cw.y),v=vec3(w.x,w.y*pt.x-w.z*pt.y,w.z*pt.x+w.y*pt.y);float p=1.-v.z*.26;return vec4(v.x,v.y-.627*p,-v.z*.3*p,p);}`, COM=COM0+MEX;
+ const VB='#version 300 es\nprecision highp float;in vec4 p;in vec4 n;in vec2 u;out vec2 uv;out vec3 N,W,Q;'+COM+'void main(){vec3 nn=n.xyz,w=gira(mexe(p.xyz,nn))*k;uv=u;N=gira(nn);W=w;Q=p.xyz;gl_Position=olha(w);}';
  const FB=`#version 300 es
- precision highp float;precision highp sampler2DShadow;in vec2 uv;in vec3 N,W,Q;uniform sampler2D C;uniform sampler2DShadow S;uniform float noite,sil;uniform vec3 cor;uniform vec2 pt,cw;out vec4 o;`+COM.replace(/vec3 mexe[\s\S]*?return q\+o;}/,'').replace(/vec4 olha[\s\S]*$/,'').replace('uniform vec2 pt,cw;','')+`
+ precision highp float;precision highp sampler2DShadow;in vec2 uv;in vec3 N,W,Q;uniform sampler2D C;uniform sampler2DShadow S;uniform float noite,sil;uniform vec3 cor;uniform vec2 pt,cw;out vec4 o;`+COM0.replace(/vec4 olha[\s\S]*$/,'').replace('uniform vec2 pt,cw;','')+`
  float som(vec3 n){vec3 q=luz(W+n*.012)*.5+.5;q.z-=.004;float a=0.;for(int i=0;i<9;i++){vec2 d=vec2(float(i%3)-1.,float(i/3)-1.)*1.5/1024.;a+=texture(S,vec3(q.xy+d,q.z));}return a/9.;}
  void main(){vec3 al=texture(C,uv).rgb,V=vec3(-pt.x*cw.y,pt.y,pt.x*cw.x),n=normalize(N);if(dot(n,V)<-.25)n=-n;
   // o pelo pintado vira relevo fino
@@ -808,7 +821,7 @@ const Vivo=(()=>{let cv,g,ps,pb,pc,po,oc=null,falhou=0,m=null,fb,ts,cu=null;cons
  // chão: só a sombra, macia, mais escura perto das patas
  const VC='#version 300 es\nprecision highp float;in vec4 p;out vec3 W;'+COM+'void main(){W=vec3(p.x,.014,p.y)*vec3(k,1.,k);gl_Position=olha(W);}';
  const FC=`#version 300 es
- precision highp float;precision highp sampler2DShadow;in vec3 W;uniform sampler2DShadow S;uniform float fo,px;out vec4 o;`+COM.replace(/vec3 mexe[\s\S]*?return q\+o;}/,'').replace(/uniform vec2 pt,cw;[\s\S]*$/,'')+`
+ precision highp float;precision highp sampler2DShadow;in vec3 W;uniform sampler2DShadow S;uniform float fo,px;out vec4 o;`+COM0.replace(/uniform vec2 pt,cw;[\s\S]*$/,'')+`
  void main(){vec3 q=luz(W)*.5+.5;float a=0.,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)*6.28;for(int i=0;i<12;i++){float f=float(i),r=sqrt((f+.5)/12.)*.021,g=f*2.4+j;a+=1.-texture(S,vec3(q.xy+vec2(cos(g),sin(g))*r,q.z-.003));}
   a=a/12.*(1.-smoothstep(.55,.86,length(W.xz)/k));vec2 bo=abs(gl_FragCoord.xy/px*2.-1.);a*=1.-smoothstep(.80,.99,max(bo.x,bo.y));o=vec4(vec3(.02,.02,.05)*a*fo,a*fo);}`;
  function liga(){cv=document.createElement('canvas');cv.width=cv.height=900;g=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});if(!g)return falhou=1;cv.addEventListener('webglcontextlost',ev=>{ev.preventDefault();cv=null;m=null;oc=null},{once:true});
@@ -819,6 +832,17 @@ const Vivo=(()=>{let cv,g,ps,pb,pc,po,oc=null,falhou=0,m=null,fb,ts,cu=null;cons
   const q=g.createVertexArray();g.bindVertexArray(q);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1].map(v=>v*.88)),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);liga.ch=q;g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)}
  const nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},cz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=nrm([-.58,1.05,.62]),LX=nrm(cz([0,1,0],L)),LY=cz(L,LX);
  const espera={};
+ // pose do instante. z = segundos desde o nascimento (sem z: só o descanso)
+ const P={cab:[0,0,0,0],yaw:0,ta:0,vy:0},su=(x,a,b)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},pico=(x,a,b,c,d)=>su(x,a,b)*(1-su(x,c,d));
+ function pose(o){const t=o.t,z=o.z??99,M=M3D[cu],dt=Math.min(.05,Math.max(0,t-P.ta));P.ta=t;
+  const rug=pico(z,2.35,2.75,3.35,3.95),voo=pico(z,.12,.4,1.15,1.7),c6=(t+2)%6.4,ar=z>5?pico(c6,.2,.5,.9,1.5):0;
+  // olha para quem está vendo, até onde o pescoço deixa; se a câmera passa por trás, volta para a frente
+  let q=-o.yaw-M.y0;q=Math.atan2(Math.sin(q),Math.cos(q));const v=su(Math.PI-Math.abs(q),.5,1.5),alvo=Math.max(-.62,Math.min(.62,q*.75))*v*(1-rug*.45)+Math.sin(t*.8)*.10+Math.sin(t*.37+2)*.09;
+  if(o.t===0||dt===0)P.yaw=alvo;else P.yaw+=(alvo-P.yaw)*(1-Math.exp(-dt*5));
+  const res=Math.sin(t*(z<4?3.4:2.1)),cai=z>.8&&z<2.2?Math.exp(-(z-.8)*3.4)*Math.cos((z-.8)*9)*su(z,.8,.88):0,c9=(t+1)%8.6,pt=z>5.5?pico(c9,.2,.65,1.1,1.45)*(.75+.25*Math.sin(c9*16)):0;
+  return{cab:[P.yaw+rug*Math.sin(t*21)*.05,.05*Math.sin(t*1.05)+.5*rug-.30*pico(z,.75,.95,1.15,1.8)-.22*pico(z,2.0,2.3,2.35,2.6)-.10*pt,Math.sin(t*.55+1)*.10*(1-rug),res+rug*1.1],
+   asa:[.12+.06*Math.sin(t*1.3)+Math.max(.95*voo,.95*rug)+.42*ar,.10*res*.5+voo*.60*Math.sin(z*13)+rug*(.42+.10*Math.sin(t*17))+ar*.34*Math.sin(c6*15),Math.sin(t*1.15)*.45+rug*.3*Math.sin(t*6),.12+.10*Math.sin(t*.9)+rug*.55+voo*.3],
+   cor2:[.9*cai+.55*pico(z,2.0,2.35,2.4,2.65)-.18*rug,Math.sin(t*.7),pt*.75,0]}}
  return{tem:n=>!!M3D[n]&&!falhou,
   // baixa malha e pintura uma vez só; devolve false se algo falhar, e a cena fica com o relevo
   baixa:n=>espera[n]||(espera[n]=Promise.all([M3D[n].d||new Promise(r=>{const e=document.createElement('script');e.src=`img/b3_${n}.js`;e.onload=()=>r(M3D[n].d);e.onerror=()=>r(null);document.head.append(e)}),new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode().catch(()=>0):Promise.resolve()).then(()=>r(i));i.onerror=()=>r(null);i.src=`img/b3_${n}.webp`})]).then(([d,i])=>{if(d&&i){M3D[n].im=i;return true}delete espera[n];return false})),
@@ -830,7 +854,7 @@ const Vivo=(()=>{let cv,g,ps,pb,pc,po,oc=null,falhou=0,m=null,fb,ts,cu=null;cons
   menos(){if(cv&&cv.width>760)cv.width=cv.height=Math.round(cv.width*.8)},
   // desenha uma vez e espera a placa terminar, para compilar e enviar tudo antes da cena
   aquece(cor){Vivo.pinta({t:0,altar:!!M3D.altar.im,yaw:2,pit:.1,noite:1,sil:1,cor});Vivo.pinta({t:0,yaw:0,pit:.4,noite:0,sil:0,cor});if(cv)g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4))},
-  pinta(o){if(!m||!cv||g.isContextLost())return;const usa=P=>{const U=P.U;g.useProgram(P.p);U.t&&g.uniform1f(U.t,o.t);U.vida&&g.uniform1f(U.vida,1);U.L&&g.uniform3f(U.L,...L);U.LX&&g.uniform3f(U.LX,...LX);U.LY&&g.uniform3f(U.LY,...LY);U.yw&&g.uniform2f(U.yw,Math.cos(M3D[cu].y0),Math.sin(M3D[cu].y0));U.cw&&g.uniform2f(U.cw,Math.cos(o.yaw),Math.sin(o.yaw));U.pt&&g.uniform2f(U.pt,Math.cos(o.pit),Math.sin(o.pit));U.k&&g.uniform1f(U.k,M3D[cu].k);U.C&&g.uniform1i(U.C,0);U.S&&g.uniform1i(U.S,1);U.noite&&g.uniform1f(U.noite,o.noite);U.sil&&g.uniform1f(U.sil,o.sil);U.cor&&g.uniform3f(U.cor,...o.cor);U.fo&&g.uniform1f(U.fo,o.chao??.7);U.px&&g.uniform1f(U.px,cv.width)};
+  pinta(o){if(!m||!cv||g.isContextLost())return;const ps_=pose(o),gG=new Float32Array(M3D[cu].g.flat());const usa=P=>{const U=P.U;g.useProgram(P.p);U.t&&g.uniform1f(U.t,o.t);for(const n of ['cab','asa','cor2'])U[n]&&g.uniform4f(U[n],...ps_[n]);U['G[0]']&&g.uniform4fv(U['G[0]'],gG);U.L&&g.uniform3f(U.L,...L);U.LX&&g.uniform3f(U.LX,...LX);U.LY&&g.uniform3f(U.LY,...LY);U.yw&&g.uniform2f(U.yw,Math.cos(M3D[cu].y0),Math.sin(M3D[cu].y0));U.cw&&g.uniform2f(U.cw,Math.cos(o.yaw),Math.sin(o.yaw));U.pt&&g.uniform2f(U.pt,Math.cos(o.pit),Math.sin(o.pit));U.k&&g.uniform1f(U.k,M3D[cu].k);U.C&&g.uniform1i(U.C,0);U.S&&g.uniform1i(U.S,1);U.noite&&g.uniform1f(U.noite,o.noite);U.sil&&g.uniform1f(U.sil,o.sil);U.cor&&g.uniform3f(U.cor,...o.cor);U.fo&&g.uniform1f(U.fo,o.chao??.7);U.px&&g.uniform1f(U.px,cv.width)};
    g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,null);g.disable(g.BLEND);g.depthMask(true);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,SM,SM);g.clear(g.DEPTH_BUFFER_BIT);usa(ps);g.bindVertexArray(m.va);g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0);
    g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindTexture(g.TEXTURE_2D,ts);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,m.t);g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
    // os pilares do altar entram só na profundidade: escondem a besta quando passam na frente dela
@@ -913,7 +937,7 @@ function invoca(l,esp,pre){const semA=s.semFx||matchMedia('(prefers-reduced-moti
   ${l.length>1?`<small class="invn">${n+1} de ${l.length}</small>`:''}<button class="invs">Pular ›</button>
   <div class="invc"><div class="inve">${Array.from({length:p.e},(_,i)=>`<i style="animation-delay:${.25+i*.17}s">★</i>`).join('')}</div><h2>${b[0]}</h2><div class="ln" style="justify-content:center">${b[1].map(tagEl).join('')}<small>${b[5]||TIPOS[b[2]]}</small>${jaTem?'':'<span class="tag" style="color:var(--jade);border-color:var(--jade)">Nova espécie</span>'}</div>${b[7]?`<small class="invt">${b[7]}</small>`:''}<div class="g2"><div class="st"><small>Com companheira</small><b class="num" style="color:var(--jade)">+${petTal(p)} de talento</b></div><div class="st"><small>Pode chegar a</small><b class="num" style="color:var(--ouro)">${'★'.repeat(petMax(p))}</b></div></div><div class="g2 invg">${l.length>1?`<button data-i="r">Ver todas</button><button class="our" data-i="p">${n<l.length-1?'Próximo ›':'Resumo'}</button>`:`<button data-i="x">OK</button>${pre||(esp?s.jar.oe:s.jar.ov)?`<button class="our" data-i="n">${pre?'Ver de novo':'Chocar outro'}</button>`:''}`}</div></div>`;
   // relógio: BUM é o instante da explosão. As seguintes do ×10 entram já perto dele; uma rara nunca é apressada
-  const BUM=raro?5.2:4.3,INI=!seg2?0:raro?BUM-2.7:BUM-.75,VIRA=BUM-1.25;let qd=0,t0=null,salto=INI,ant=0,est=0,ps=[],bolts=[],prox=0,trem=0,len=.016;
+  const BUM=raro?5.2:4.3,INI=!seg2?0:raro?BUM-2.7:BUM-.75,VIRA=BUM-1.25;let qd=0,rug=0,t0=null,salto=INI,ant=0,est=0,ps=[],bolts=[],prox=0,trem=0,len=.016;
   const pula=()=>{if(est<1){salto=BUM-.05;t0=null}},prossegue=()=>n<l.length-1?(n++,mostra()):resumo();
   // com modelo 3D, arrastar o dedo gira a besta (com embalo); um arrasto não conta como toque
   let gx=null,giro=0,emb=0,andou=0;D.onpointerdown=ev=>{if(!rel?.vivo||est<1&&!semA||ev.target.closest('.invc,.invs'))return;gx=ev.clientX;andou=0;emb=0};D.onpointermove=ev=>{if(gx==null)return;const d=(ev.clientX-gx)*.011;gx=ev.clientX;andou+=Math.abs(d);giro+=d;emb=Math.max(-5,Math.min(5,emb*.5+d*30));if(semA){parado();altP()}};D.onpointerup=D.onpointercancel=()=>{gx=null};
@@ -986,13 +1010,14 @@ function invoca(l,esp,pre){const semA=s.semFx||matchMedia('(prefers-reduced-moti
     gf.globalCompositeOperation='source-over';for(const c of cascas){c.v-=dt;if(c.v<=0)continue;c.vy+=1050*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;if(c.y>CY+90&&c.vy>0&&Math.abs(c.x-CX)<230){c.vy*=-.34;c.vx*=.55;c.vr*=.4;c.y=CY+90}dsp(gf,c.im,c.x,c.y,150*c.e,150*c.e,Math.min(1,c.v*2.5),c.r)}
     // a besta: silhueta de luz, depois ganha cor e pousa
     const nb=seg(z,.1,.4),co=sua(seg(z,.62,1.35)),po=seg(z,.55,.85),k=(.5+.56*sai(nb))*(1-.06*sua(po)),dy=-46*(1-entra(po))*nb-(1-nb)*10,am=po>=1?Math.exp(-(z-.85)*7)*.05*Math.sin((z-.85)*26):0;
-    if(rel?.vivo){rel.pinta({t:ag,altar:!!alt,yaw:yw,pit:pi,noite,sil:1-co,cor:corRGB(cR),chao:.72*sb*(1-noite*.25)});bixo(nb,k+am,dy,'none')}
+    if(rel?.vivo){rel.pinta({t:ag,z,altar:!!alt,yaw:yw,pit:pi,noite,sil:1-co,cor:corRGB(cR),chao:.72*sb*(1-noite*.25)});bixo(nb,k+am,dy,'none')}
     else if(rel){const gi=1-sai(seg(z,.15,2.1));Relevo.pinta({t:ag,yaw:yw,pit:.10+.05*Math.sin(ag*.47)-.12*gi,noite,sil:1-co,cor:corRGB(cR)});bixo(nb,k+am,dy,'none')}
     else bixo(nb,k+am,dy,co<1?`brightness(${co<.02?0:1}) ${co<.02?'invert(1)':`contrast(${.25+.75*co}) brightness(${3.4-2.4*co}) saturate(${.15+.85*co})`}`:'none');
     // luz atrás dela e névoa baixa na frente dos pés, para ela ficar dentro da cena
     dsp(ga,B.luz,CX,CY-170,640,640,(.30+.10*Math.sin(ag*2.2))*seg(z,.5,1.3)*(raro?1:.25+.75*noite));if(!lento)for(let i=0;i<2;i++){const m=i?-1:1;dsp(gf,B.fum,CX+m*(46+26*Math.sin(ag*.5+i)),CY+52,430,150,seg(z,.9,1.9)*(.16+.16*noite),m*.12+Math.sin(ag*.33+i)*.09,.62)}
     if(po>=1&&est<2){est=2;trem=Math.max(trem,9);for(let i=0;i<26;i++){const sd=Math.random()<.5?-1:1;ps.push({k:0,x:CX+sd*al(20,130),y:CY+34,vx:sd*al(60,330),vy:-al(10,130),r:al(8,26),v:al(.4,1),g:.3})}}
     if(est<3&&z>=(rel?.vivo?seg2&&!raro?1.7:3:seg2&&!raro?1.15:1.75)){est=3;D.classList.add('fica')}
+    if(rel?.vivo&&!rug&&z>2.55){rug=1;trem=Math.max(trem,10);for(let i=0;i<34;i++){const a=i/34*6.283;ps.push({k:0,x:CX+Math.cos(a)*120,y:CY+30+Math.sin(a)*52,vx:Math.cos(a)*al(180,420),vy:Math.sin(a)*al(60,150)-al(10,60),r:al(7,20),v:al(.4,.9),g:.12})}}
     if(z>.8&&Math.random()<(raro?.7:.28))ps.push({k:2,x:CX+al(-250,250),y:CY+al(-30,90),vy:-al(35,120),r:al(4,raro?15:10),v:al(1.4,2.8),f:al(0,6)});
     const pr=rel?.vivo?sua(seg(z,.5,3.2)):sai(seg(z,.35,1.9)),zz=rel?.vivo?1.12+.09*sua(seg(z,2.7,5)):1.36-.3*pr+.05*sua(seg(z,2,6));cam(zz,CX,660+66*pr+(rel?.vivo?72*sua(seg(z,2.8,4)):0),al(-trem,trem),al(-trem,trem),al(-trem,trem)*.05);
    }
