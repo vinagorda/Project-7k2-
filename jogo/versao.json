@@ -1,12 +1,12 @@
 {
-"v": 1798428963,
-"nome": "28/12 00h36",
+"v": 1798430060,
+"nome": "28/12 00h54",
 "app": 1,
 "arquivos": {
 "app.js": "4b5cbe60a522275b406e812c1244278835fe9ef7bae29324276280d8917a4bfc",
-"dados.js": "ffabe6b5fcbeb65f459ab9ed31abc31075a332d4e2414ef969acd85b31c5eae6",
+"dados.js": "d1b83f94bfeff89bba46ad9c36189583198ad184a9ce76310e6a0430e8e53cce",
 "efeitos.js": "7e319d4c8abeed3ec5dceca4717f2de5ca929394184544c3bd0000bdd20f5bf0",
-"estilo.css": "7e9da96c04cacf9c49fb20f6a5f0021df6f66993e61fc4b813165b7b072e657f",
+"estilo.css": "aff7a7d909443ef972f79e216ad40c5247f1b1efa1f49dbb38d8cdc9af80589a",
 "fontes.css": "61ee44dcdad61239627e1e7d19fe988179eb5399a86681e9cabf215a9b9e7f1e",
 "fontes/figtree400.woff2": "29b016c45e93baf927a7538aa5a7e21d58fec6ab264f0489a5303b95505908c3",
 "fontes/figtree600.woff2": "9a129c7db1e2fea5cb3fe10a3a3ffb421c08a75447ca6910d152ed934cb4cc81",
@@ -340,6 +340,7 @@
 "img/i_dia.jpg": "9959879e5017ecfdffefa630fbaf8d38df88c2020d40ec1e8b64b1edfdcaeac5",
 "img/i_fx.webp": "4170b47f309ffc8bb63442b6a65d6f48f63f836a67833ec6209c4ef520b13d7a",
 "img/i_noite.jpg": "0d96260e6c2e1633a62d29e0ad6d95d3acc61b1d832f2a137b812fe40d9ed6de",
+"img/i_prof.webp": "a52bdac392a6dc670c40b70ec3665b48ad8524aaeb5b2188a371520c26c0e765",
 "img/i_runas.webp": "79d36ea45404fed752e5e8ef78a10c21066d92156f614a712b4ea74d12f49c97",
 "img/k_agua.webp": "f1a46f66559fb73724b972910e5bebc4b9c83b6ba5905d64af602729fd0f23ec",
 "img/k_fogo.webp": "f348ce892ccb74f7939aae9d25d3684c207b11e299d6e3ba50cb901c6cd41101",
@@ -516,8 +517,8 @@
 "img/x_ovoc.webp": "918655e7197f82c2a799cbc5fe68f2459e75c25dddaaf1f26dd53d4aaf1f8779",
 "img/x_torre.jpg": "9983fd4e94ab58baf39f0218f09634fcde4d04760c8bac642ad2ca049dc2e69e",
 "index.html": "372a91877c3c38c269dbbbe6dcb2fe3ad62aaf5cea57917e5052b87e2538910d",
-"jogo.js": "e759f78918403a4bbf92642e0eeb79a11d3fb9cf02f5a5ea7fca4b26be681942",
+"jogo.js": "b6804ad3eb2cb0f2dacbb742ab2df05666975a37ab0b9bf75ff6c1302728be15",
 "retratos.js": "840406919be24a0e2a9db16c9446d5c8a83a5b1a2793352beaa175a906b416dc",
-"tela.js": "2cb14da7aa1cbdc9fbf1fe0fa8844bc6ea173803e97c2aaef977cc5c2e859387"
+"tela.js": "a67dd489e4e9de92c74772a04aace412f5a8a845ca447b6ccd20fe3a279cb6ea"
 }
 }

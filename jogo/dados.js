@@ -572,3 +572,25 @@ const TRIG=[['Li','Fogo',[1,0,1],'atk','i',50,12],['Kun','Terra',[0,0,0],'def','
 // as 4 bestas guardiãs: a cada 10 níveis nas DUAS posições do atributo, sobem 1. O Taiji sobe a cada 10 níveis nas OITO
 const MTZ={u:.5,fera:10,taiji:5,custo:n=>Math.round(5+3.7*Math.pow(n+1,.9)),jade:v=>Math.max(1,Math.round(10*Math.pow(v+1,1.2)/6)),
  b:[['Tigre Branco','atk','felino','#f0f4ff'],['Tartaruga Negra','def','tartaruga','#7fe0b0'],['Ave Vermelhão','hp','ave','#ff8a5c'],['Dragão Azul','ea','draconico','#6cc4ff']]};
+
+// ===== bestas exclusivas do Jardim: só nascem no altar e nunca aparecem como monstro. Na lista de pets são i = 100 em diante =====
+// mesmo formato de BESTAS (nome, elementos, tipo, ícone, pintura), mais: o que ela é, estrela de nascença, texto. A pintura ainda é provisória
+const BCEU=[
+ ['Pi Xiu, o Guardião da Fortuna',['metal'],9,'lion','leao','Leão alado',3,'Come ouro e nunca devolve. Dorme abraçado ao que você perdeu.'],
+ ['Huo Dou, o Cão que Come Fogo',['fogo'],8,'wolf-head','chacal','Cão de brasa',3,'Apaga incêndios com a boca. Depois soluça faíscas a noite toda.'],
+ ['Wen Yao, o Peixe Alado',['agua'],3,'fish-monster','carpa','Peixe voador',3,'Atravessa o mar de nuvens de noite, porque de dia tem vergonha.'],
+ ['Fu Zhu, o Cervo de Quatro Galhadas',['madeira'],0,'deer','cervo','Cervo sagrado',3,'Onde ele bebe, o rio aprende o caminho de volta.'],
+ ['Dang Kang, o Javali da Colheita',['terra'],0,'boar','rinoceronte','Javali de jade',3,'Quando ele canta o próprio nome, o arroz cresce um palmo.'],
+ ['Luan Niao, a Ave das Cinco Cores',['vento'],2,'peacock','cisne','Ave de paz',3,'Só canta para o próprio reflexo. Ninguém contou a ela que é espelho.'],
+ ['Kui, o Tambor do Trovão',['raio'],11,'bull','bovino','Touro de uma pata',3,'Tem uma pata só. Cada pulo é um trovão, e ele adora pular.'],
+ ['Meng Mo, o Devorador de Pesadelos',['yin'],0,'elephant','tamandua','Comedor de sonhos',3,'Prefere pesadelos salgados. Sonhos bons ele devolve quase inteiros.'],
+ ['Jin Wu, o Corvo do Sol',['yang'],2,'crow-dive','corvo','Corvo de três patas',3,'Carregou o sol nas costas por um dia. Ainda reclama do peso.'],
+ ['Qilin de Jade',['madeira'],10,'unicorn','tricornio','Qilin',4,'Anda sem dobrar a grama. Só aparece para quem também tenta.'],
+ ['Bai Ze, o que Sabe Todos os Nomes',['yang'],9,'lion','grifo','Sábio ancestral',4,'Conhece o nome de 11.520 espíritos. Vai esquecer o seu de propósito.'],
+ ['Xie Zhi, o Juiz de Um Chifre',['metal'],9,'ram-profile','bode','Besta da justiça',4,'Encosta o chifre em quem mente. Melhor concordar que o jantar estava bom.'],
+ ['Kun, o Peixe do Abismo',['agua'],3,'whale-tail','tubarao','Colosso do mar',4,'As costas dele têm mil léguas. Alguém já construiu uma vila ali.'],
+ ['Chong Ming, a Ave de Pupilas Duplas',['fogo'],2,'rooster','galo','Ave vigilante',4,'Vê o que acontece e o que quase aconteceu.'],
+ ['Tao Tie, a Fome sem Fim',['terra'],7,'carnivore-mouth','gargula','Glutão primordial',4,'Comeu o próprio corpo e pediu a conta.'],
+ ['Zhu Long, o Dragão da Tocha',['fogo','yin'],5,'dragon-spiral','serpe','Deus antigo',5,'Abre os olhos e é dia. Fecha, e é noite. Por favor, não o faça piscar.'],
+ ['Peng, a Ave que Cobre o Céu',['vento','raio'],2,'eagle-emblem','ave','Deus antigo',5,'Um bater de asas, noventa mil léguas. Dois, e você já perdeu o chapéu.'],
+ ['Hun Dun, o Caos sem Rosto',['yin','yang'],7,'evil-eyes','olho','Deus antigo',5,'Não tem olhos, boca nem ouvidos. Dança muito bem.']];

@@ -109,7 +109,7 @@ function calcCheio(){const g=_c;_cheio=true;_c=null;try{return calc()}finally{_c
 const pilBase=(id,m=maior())=>PIL[id][1]*Math.pow(PIL[id][2],m*EST)*(PIL[id][2]===BAL.base?BAL.esc.anc:1), pilSoma=(id,c=calc())=>pilBase(id)*pilEq(id), pilVale=(id,r=0)=>pilBase(id)*BAL.rarMult[r]*calc().ren; // já com o Corpo Renascido, que multiplica as pílulas também
 const pilDoTier=t=>Object.keys(PIL).reduce((a,k)=>a+pilN(k,t),0), pilPerdidas=id=>PIL_MAX*maior()-[...Array(maior()).keys()].reduce((a,t)=>a+pilN(id,t),0);
 const favorTotal=()=>Object.values(s.comp).reduce((a,b)=>a+b,0), harmonia=()=>aberto('comp')?Math.floor(favorTotal()/100):0;
-const petMax=p=>BESTA_C.max[p.n||p.e], petTal=p=>(BESTA_C.tal[(p.n||p.e)+':'+p.e]||0)+(p.r||0)*BESTA_C.ref[p.e]+(p.v||0), petMult=p=>p.n===5?BESTA_C.mult5:BAL.petStatus[p.e], petAtivo=()=>s.pets.find(p=>p.id===s.pet)||null, nomePet=p=>BESTAS[9][p.i][0];
+const petMax=p=>BESTA_C.max[p.n||p.e], petTal=p=>(BESTA_C.tal[(p.n||p.e)+':'+p.e]||0)+(p.r||0)*BESTA_C.ref[p.e]+(p.v||0), petMult=p=>p.n===5?BESTA_C.mult5:BAL.petStatus[p.e], petAtivo=()=>s.pets.find(p=>p.id===s.pet)||null, bPet=p=>p.i>=100?BCEU[p.i-100]:BESTAS[9][p.i], nomePet=p=>bPet(p)[0];
 function poeLado(k){s.lado=s.lado===k?null:k;sujo()}
 // ovos: caem das bestas T9; garantido depois de muitas vitórias sem nenhum
 function achaOvo(i,m){if(!aberto('pet'))return false;s.semOvo+=m;if(rnd()>=BAL.chOvo*m*(1+calc().sorte/100)&&s.semOvo<BAL.ovoCerto)return false;s.semOvo=0;s.ovos.push({id:s.prox++,i});avisa('Você encontrou um ovo de '+BESTAS[9][i][0]+'!','ouro');return true}
@@ -131,7 +131,7 @@ function calc(){if(_c)return _c;
  soma({hpP:5*fm,defP:4*fm},1,nP);c.er[P[1]]+=3*fm*G;c.rt[TIPOS[(s.fis.id*3)%8]]=Math.round(5*fm);
  for(const a of ALTAR){const n=nvAltar(a[0]);if(n)soma({[a[6]]:n*a[7]},1,a[1])}
  if(aberto('comp'))for(const k in s.comp){const q=COMP[k];soma({[q[4]]:q[5]},(.2+.8*s.comp[k]/100)*(+k===s.lado?BAL.aoLado:1),q[0]+(+k===s.lado?' (ao seu lado)':''))}
- const pt=petAtivo();if(pt){const b=PET_BONUS[BESTAS[9][pt.i][2]];soma({[b[0]]:b[1]*pt.e},1,'Pet: '+nomePet(pt))}
+ const pt=petAtivo();if(pt){const b=PET_BONUS[bPet(pt)[2]];soma({[b[0]]:b[1]*pt.e},1,'Pet: '+nomePet(pt))}
  for(const k in s.pred){const o=PREDIOS[k.split(':')[1]];soma(o[3],s.pred[k],o[0])}
  for(const p of s.placas){const f=1+.35*p.t;soma({reuniao:{qiP:25*f},guarda:{defP:12*f,hpP:8*f},assalto:{atkP:14*f},fortuna:{sorte:5*f,saqueP:10*f}}[p.k],1,nomeRec(p.k))}
  let atk=10*G,def=6*G,hp=100*G,vel=10,reg=.6;F0.atk.push(['Base e cultivo',atk]);F0.def.push(['Base e cultivo',def]);F0.hp.push(['Base e cultivo',hp]);F0.vel.push(['Base',vel]);F0.reg.push(['Base (% da vida)',reg]);{const a=pilSoma('forca',c),d=pilSoma('furia',c),h=pilSoma('corpo',c);if(a)F0.atk.push(['Pílulas',a]);if(d)F0.def.push(['Pílulas',d]);if(h)F0.hp.push(['Pílulas',h]);atk+=a;def+=d;hp+=h;c.rPil=pilSoma('cura',c)}
@@ -256,7 +256,9 @@ function jardim(){const h=hojeN(),J=s.jar;if(J.d!==h){const l=Object.keys(JARDIM
 function contaJ(k,n){if(!s.imortal)return;const J=jardim();if(J.k.includes(k)&&!J.r[k])J.p[k]=Math.min(JARDIM.mis[k][1],(J.p[k]||0)+n)}
 const misJ=k=>{const J=jardim();return J.r[k]?2:(J.p[k]||0)>=JARDIM.mis[k][1]?1:0};
 function recebeJ(k){if(misJ(k)!==1)return false;s.jar.r[k]=1;s.jar.ov++;mudou=true;return true}
-function chocaCeu(){if(!s.imortal||s.jar.ov<1)return null;s.jar.ov--;const p={id:s.prox++,i:ri(NB_T),e:rnd()<ch4()?4:3};p.n=p.e;s.pets.push(p);if(!petAtivo())s.pet=p.id;s.st.ovosC=(s.st.ovosC||0)+1;sujo();return p}
+// cada estrela de nascença tem as suas espécies
+const sorteiaCeu=e=>{const l=BCEU.map((b,i)=>b[6]===e?i:-1).filter(i=>i>=0),i=l[ri(l.length)];(s.jar.v||(s.jar.v={}))[i]=1;return 100+i};
+function chocaCeu(){if(!s.imortal||s.jar.ov<1)return null;s.jar.ov--;const e4=rnd()<ch4()?4:3,p={id:s.prox++,i:sorteiaCeu(e4),e:e4};p.n=p.e;s.pets.push(p);if(!petAtivo())s.pet=p.id;s.st.ovosC=(s.st.ovosC||0)+1;sujo();return p}
 function despertaPet(id){const p=s.pets.find(x=>x.id===+id);if(!p||p.e!==2||!s.imortal)return false;p.e=p.n=3;sujo();avisa(nomePet(p)+' bebeu a energia do céu: 3 estrelas!','ouro');return true}
 // ---- seres celestiais: cada mana dada pode fazer nascer um ovo especial, que pede alguns dias de cuidado antes do altar ----
 const temCel=i=>!!s.imortal&&s.cel.a[i]>=CEL.amiga, chCel=i=>Math.min(CEL.teto,CEL.ovo+CEL.sorte*s.cel.m[i])+dom('mana')/100, visitou=i=>s.cel.d[i]===hojeN();
@@ -265,7 +267,7 @@ function manaCel(i,como){if(!temCel(i))return 0;if(como==='dia'){if(visitou(i))r
  return maisMana(i)}
 function maisMana(i){s.cel.m[i]++;mudou=true;if(s.cel.n.length<CEL.ninhos&&rnd()<chCel(i)){s.cel.n.push({id:s.prox++,q:i,c:0,d:0});avisa(CELES[i][0]+' deixou um ovo especial aos seus cuidados!','ouro');return 2}return 1}
 function cuidaOvo(id){const o=s.cel.n.find(x=>x.id===+id);if(!o||o.d===hojeN())return false;o.d=hojeN();o.c++;mudou=true;if(o.c>=cuidaMax()){s.cel.n=s.cel.n.filter(x=>x!==o);s.jar.oe++;avisa('O ovo especial está pronto. Leve ao altar!','ouro')}return true}
-function chocaEsp(){if(!s.imortal||s.jar.oe<1)return null;s.jar.oe--;let e=3,x=rnd();for(const [n,c] of CEL.chance){if(x<c){e=n;break}x-=c}const p={id:s.prox++,i:ri(NB_T),e,n:e};s.pets.push(p);if(!petAtivo())s.pet=p.id;sujo();return p}
+function chocaEsp(){if(!s.imortal||s.jar.oe<1)return null;s.jar.oe--;let e=3,x=rnd();for(const [n,c] of CEL.chance){if(x<c){e=n;break}x-=c}const p={id:s.prox++,i:sorteiaCeu(e),e,n:e};s.pets.push(p);if(!petAtivo())s.pet=p.id;sujo();return p}
 function vigorPet(id){const p=s.pets.find(x=>x.id===+id);if(!p||p.e<3||s.ess<BESTA_C.ess(p.v||0))return false;s.ess-=BESTA_C.ess(p.v||0);p.v=(p.v||0)+1;sujo();return true}
 // uma visita às ilhas: devolve {i: ilha, tx: o que aconteceu, ovo, cel, amiga}
 function visitaIlha(){if(!s.imortal||s.ilh.c<1)return null;s.ilh.c--;mudou=true;const L=ILHA.l,i=pesado(L.map((_,k)=>k),k=>L[k][4]),q=L[i][5],r={i};
