@@ -170,12 +170,12 @@ const PREDIOS={escribas:['Casa dos Escribas','quill-ink','+2% de compreensão do
 const PRED_MAT={horta:['erva','raiz','flor','cogumelo'],mina:['minerio','cristal','jade']};BAL.predMat=3.6; // materiais por hora em cada nível da Horta e da Mina
 const predDe=c=>Object.keys(PREDIOS).find(k=>PREDIOS[k][4]===c);
 // companheiras: nome, papel, ranque, região do chefe que a apresenta (-1 = mora em uma cidade), bônus, valor com 100 de favor, elemento, material favorito, cidade, pavilhão
-const COMP=[B('Lin Ruo','Herbalista','D',0,'oficP',14,'madeira','erva'),B('Bai Tie','Ferreira errante','C',1,'defP',10,'metal','minerio'),B('Su Mian','Vidente dos campos','C',2,'sorte',6,'yang','raiz'),B('Hai Lan','Capitã sem navio','B',3,'explP',12,'agua','cristal'),B('Yan Shuo','Espadachim das cinzas','B',4,'atkP',10,'fogo','nucleo'),B('Xue Ying','Guardiã da geleira','A',5,'hpP',9,'agua','cristal'),B('Lei Heng','Monja do trovão','A',6,'critD',10,'raio','nucleo'),B('Wu Ming','Aquela sem nome','S',7,'qiP',9,'yin','sangue'),
-B('Shui Yao','Barqueira','C',-1,'rHpP',15,'agua','raiz',0,'Cais das Garças'),B('Lian Zhi','Jardineira','D',-1,'oficP',8,'madeira','erva',1,'Jardim do Bambu Torto'),B('Deng Xi','Lanterneira','C',-1,'pedraP',8,'yang','cristal',2,'Oficina das Lanternas'),B('Tao Ran','Oleira','C',-1,'defP',6,'terra','minerio',3,'Olaria do Rio Seco'),B('Ye Mo','Tocadora de guqin','B',-1,'crit',3,'yin','sangue',4,'Casa de Música Meia-Luz'),B('Huo Lan','Cozinheira','C',-1,'atkP',5,'fogo','raiz',5,'Cozinha da Brasa Baixa'),B('Feng Er','Artesã de pipas','D',-1,'velP',5,'vento','erva',6,'Torre das Pipas'),B('Dian Su','Astrônoma','B',-1,'critD',8,'raio','cristal',7,'Observatório do Para-Raios'),B('Jin Cui','Relojoeira','B',-1,'maesP',10,'metal','minerio',8,'Relojoaria do Sino Mudo'),
-B('Xuan Ji','Mestra das Nove Seitas','SS',-1,'atkP',10,'yang','cristal'),
-B('Hui Yin','A Voz da Torre','A',-1,'hpP',8,'vento','cristal'),
-B('Mu Qiao','Mestra da Forja','A',-1,'dobra',5,'terra','nucleo'),
-B('Dan Rou','Mestra da Alquimia','A',-1,'econ',5,'madeira','erva'),B('Zhen Wu','Mestra das Formações','A',-1,'ofXpP',10,'raio','cristal'),B('Shu Wen','Guardiã do Códice','S',-1,'saqueP',8,'yin','sangue'),B('Lu Yuan','A Viajante da Estrada','B',-1,'explP',10,'vento','raiz'),B('Hong Ye','A Raposa da Estrada','A',-1,'sorte',5,'fogo','nucleo')];
+const COMP=[B('Lin Ruo','Herbalista','C',0,'oficP',14,'madeira','erva'),B('Bai Tie','Ferreira errante','C',1,'defP',10,'metal','minerio'),B('Su Mian','Vidente dos campos','C',2,'sorte',6,'yang','raiz'),B('Hai Lan','Capitã sem navio','C',3,'explP',12,'agua','cristal'),B('Yan Shuo','Espadachim das cinzas','C',4,'atkP',10,'fogo','nucleo'),B('Xue Ying','Guardiã da geleira','B',5,'hpP',9,'agua','cristal'),B('Lei Heng','Monja do trovão','B',6,'critD',10,'raio','nucleo'),B('Wu Ming','Aquela sem nome','B',7,'qiP',9,'yin','sangue'),
+B('Shui Yao','Barqueira','C',-1,'rHpP',15,'agua','raiz',0,'Cais das Garças'),B('Lian Zhi','Jardineira','D',-1,'oficP',8,'madeira','erva',1,'Jardim do Bambu Torto'),B('Deng Xi','Lanterneira','D',-1,'pedraP',8,'yang','cristal',2,'Oficina das Lanternas'),B('Tao Ran','Oleira','D',-1,'defP',6,'terra','minerio',3,'Olaria do Rio Seco'),B('Ye Mo','Tocadora de guqin','D',-1,'crit',3,'yin','sangue',4,'Casa de Música Meia-Luz'),B('Huo Lan','Cozinheira','D',-1,'atkP',5,'fogo','raiz',5,'Cozinha da Brasa Baixa'),B('Feng Er','Artesã de pipas','D',-1,'velP',5,'vento','erva',6,'Torre das Pipas'),B('Dian Su','Astrônoma','C',-1,'critD',8,'raio','cristal',7,'Observatório do Para-Raios'),B('Jin Cui','Relojoeira','C',-1,'maesP',10,'metal','minerio',8,'Relojoaria do Sino Mudo'),
+B('Xuan Ji','Mestra das Nove Seitas','B',-1,'atkP',10,'yang','cristal'),
+B('Hui Yin','A Voz da Torre','B',-1,'hpP',8,'vento','cristal'),
+B('Mu Qiao','Mestra da Forja','B',-1,'dobra',5,'terra','nucleo'),
+B('Dan Rou','Mestra da Alquimia','B',-1,'econ',5,'madeira','erva'),B('Zhen Wu','Mestra das Formações','B',-1,'ofXpP',10,'raio','cristal'),B('Shu Wen','Guardiã do Códice','B',-1,'saqueP',8,'yin','sangue'),B('Lu Yuan','A Viajante da Estrada','B',-1,'explP',10,'vento','raiz'),B('Hong Ye','A Raposa da Estrada','B',-1,'sorte',5,'fogo','nucleo')];
 // viagens: um encontro a cada 'encontro' segundos, mais ou menos. As duas da estrada aparecem no máximo uma vez por viagem
 Object.assign(BAL,{encontro:2400,chAndarilha:.3,chRaposa:.25});
 // tipo: peso e textos. {x} vira o nome de uma cidade
@@ -460,7 +460,8 @@ const CEU={u:{atk:3e5,def:1.2e5,hp:2.4e6,ea:6e5},pod:3e4,equipe:5,locais:10,ruin
  fr:t=>1+Math.floor(t/12), /* frutos do ponto de talento t para o t+1 */
  selo:p=>2+p*2, /* selos da promoção p */
  forca:i=>7.5e5*Math.pow(1+i/3,2.35), rende:i=>1.6*Math.pow(1+i*.32,1.12)};
-const TAL={D:8,C:10,B:13,A:17,S:22,SS:28,SSS:34};
+// ranks das companheiras: D a S. No mundo mortal só há D, C e B; as 8 de rank S (2 por ordem) são celestiais e chegam mais tarde. Cada ordem tem 2 S, 3 A, 3 B, 3 C e 2 D
+const TAL={D:10,C:13,B:17,A:22,S:30};
 // as 4 ordens das companheiras. Cada uma sustenta uma relíquia, que passa ao personagem uma parte bem pequena (k) do poder delas
 const ORDEM=[
  {n:'Lâmina',r:'Espada do Alvorecer',p:'espada',el:'fogo',st:'atk',k:.01,c:[4,6,12,13,15,17],f:'Fruto da Lâmina',d:'Quem abre caminho'},
@@ -510,33 +511,33 @@ const IMORTAL={atk:3e8,def:1.2e8,hp:2.4e9,ea:6e8,er:2e7,vel:180,crit:80,critM:3,
 // ===== companheiras celestiais (chaves 100 em diante). Com as 25 mortais somam 52, 13 por ordem. A relíquia de uma ordem só desperta com IMORTAL.acorda delas
 // [nome, quem é, ranque, ordem, elemento, onde: {rui: locais conquistados | mana: [ser, quanto] | baz: cristais | im: estágio imortal | ovo: ovos celestes chocados | gua: guardiões do Palácio vencidos}, dom: [tipo, valor], fala ao chegar]
 const CCEU=[
- ['Jian Yi','Discípula da Porta Quebrada','B',0,'fogo',{rui:10},['nv',4],'“A porta já estava quebrada quando cheguei. A segunda porta também.”'],
- ['Gui Hua','Dançarina do Osmanto','A',0,'yang',{mana:[1,15]},['for',3],'“A coelha me disse que você sabe esperar. Eu não sei. Vamos?”'],
+ ['Jian Yi','Discípula da Porta Quebrada','C',0,'fogo',{rui:10},['nv',4],'“A porta já estava quebrada quando cheguei. A segunda porta também.”'],
+ ['Gui Hua','Dançarina do Osmanto','B',0,'yang',{mana:[1,15]},['for',3],'“A coelha me disse que você sabe esperar. Eu não sei. Vamos?”'],
  ['Tie Mei','Quebra-lanças','A',0,'metal',{rui:55},['im',4],'“Trouxe onze lanças partidas. Uma é minha. Não pergunte qual.”'],
- ['Yue Ren','Lâmina de Aluguel','S',0,'yin',{baz:400000},['for',5],'“Você pagou adiantado. Ninguém nunca paga adiantado. Agora fiquei curiosa.”'],
- ['Bai Ya','Presa Branca','SS',0,'vento',{mana:[2,150]},['alt',1],'“A tigresa me criou. Ela diz que você cheira a gente que volta.”'],
- ['Zhan Xing','A que Cortou uma Estrela','SSS',0,'raio',{rui:185},['im',6],'“Era uma estrela pequena. Mesmo assim, desculpe pela noite de ontem.”'],
- ['Qing Feng','A Espada sem Bainha','SS',0,'vento',{gua:4},['for',6],'“A espada escolheu você quando a última porta se abriu. Eu só vim junto.”'],
- ['Shi Lan','Muralheira aposentada','B',1,'terra',{baz:20000},['cr',5],'“Aposentada quer dizer que agora eu escolho o muro.”'],
- ['Zhong Er','Sineira da Ponte','B',1,'metal',{rui:25},['vis',2],'“Toquei o sino três vezes. Uma para avisar, uma para receber, uma porque eu gosto.”'],
+ ['Yue Ren','Lâmina de Aluguel','A',0,'yin',{baz:400000},['for',5],'“Você pagou adiantado. Ninguém nunca paga adiantado. Agora fiquei curiosa.”'],
+ ['Bai Ya','Presa Branca','A',0,'vento',{mana:[2,150]},['alt',1],'“A tigresa me criou. Ela diz que você cheira a gente que volta.”'],
+ ['Zhan Xing','A que Cortou uma Estrela','S',0,'raio',{rui:140},['im',6],'“Era uma estrela pequena. Mesmo assim, desculpe pela noite de ontem.”'],
+ ['Qing Feng','A Espada sem Bainha','S',0,'vento',{gua:4},['for',6],'“A espada escolheu você quando a última porta se abriu. Eu só vim junto.”'],
+ ['Shi Lan','Muralheira aposentada','D',1,'terra',{baz:20000},['cr',5],'“Aposentada quer dizer que agora eu escolho o muro.”'],
+ ['Zhong Er','Sineira da Ponte','C',1,'metal',{rui:25},['vis',2],'“Toquei o sino três vezes. Uma para avisar, uma para receber, uma porque eu gosto.”'],
  ['Hu Po','Domadora de Âmbar','A',1,'terra',{mana:[2,15]},['caca',20],'“Fique parado. Ele só morde quem se mexe. Brincadeira. Ou não.”'],
  ['Qiang Wei','Espinheira do Muro Norte','A',1,'madeira',{rui:75},['pre',5],'“Todo mundo elogia a flor. Você foi o primeiro a perguntar do espinho.”'],
- ['Ling Jia','Escamas do Rio','S',1,'agua',{mana:[3,150]},['cr',10],'“Nadei contra a correnteza para ver quem alimentava a carpa.”'],
- ['Di Huang','Quem Segura o Chão','SSS',1,'terra',{rui:230},['cr',15],'“Se eu soltar, você vai sentir. Então vamos conversar andando devagar.”'],
- ['Xuan Gui','A Tartaruga Negra','SS',1,'agua',{gua:2},['cr',12],'“Eu segurava o portão pelo lado de dentro. Pode deixar, agora seguro o seu lado.”'],
- ['Lu Zhu','Colhedora de Orvalho','A',2,'agua',{rui:40},['mana',1],'“Cada gota demora uma noite. Trouxe um copo cheio. Faça as contas.”'],
- ['Yun Rou','Tecelã de Nuvens','B',2,'vento',{mana:[0,15]},['rec',15],'“Costurei um caminho até aqui. Não olhe para baixo, a costura é nova.”'],
+ ['Ling Jia','Escamas do Rio','A',1,'agua',{mana:[3,150]},['cr',10],'“Nadei contra a correnteza para ver quem alimentava a carpa.”'],
+ ['Di Huang','Quem Segura o Chão','S',1,'terra',{rui:130},['cr',15],'“Se eu soltar, você vai sentir. Então vamos conversar andando devagar.”'],
+ ['Xuan Gui','A Tartaruga Negra','S',1,'agua',{gua:2},['cr',12],'“Eu segurava o portão pelo lado de dentro. Pode deixar, agora seguro o seu lado.”'],
+ ['Lu Zhu','Colhedora de Orvalho','C',2,'agua',{rui:40},['mana',1],'“Cada gota demora uma noite. Trouxe um copo cheio. Faça as contas.”'],
+ ['Yun Rou','Tecelã de Nuvens','D',2,'vento',{mana:[0,15]},['rec',15],'“Costurei um caminho até aqui. Não olhe para baixo, a costura é nova.”'],
  ['Dan Er','Ama dos Ninhos','A',2,'fogo',{ovo:150},['cui',1],'“Tantos ovos e nenhum quebrado? Sente aqui. Quero aprender com você.”'],
- ['Bing Xin','Médica do Palácio do Sal','S',2,'agua',{rui:95},['nv',6],'“Mostre a língua. Certo. Agora mostre a coragem. Certo também.”'],
- ['Yue Gui','Loureira da Lua','S',2,'madeira',{mana:[1,150]},['baz',3],'“A lua tem uma árvore só. Eu trouxe uma muda, não conte a ela.”'],
- ['Jin Lian','Lótus de Ouro','SS',2,'yang',{baz:5000000},['mana',2],'“O preço era para ninguém aceitar. Vou precisar desfazer as malas.”'],
- ['Sheng Quan','A Nascente Viva','SS',2,'agua',{gua:6},['nv',6],'“Onde você pisou, nasceu água. Faz séculos que isso não acontecia.”'],
+ ['Bing Xin','Médica do Palácio do Sal','A',2,'agua',{rui:95},['nv',6],'“Mostre a língua. Certo. Agora mostre a coragem. Certo também.”'],
+ ['Yue Gui','Loureira da Lua','A',2,'madeira',{mana:[1,150]},['baz',3],'“A lua tem uma árvore só. Eu trouxe uma muda, não conte a ela.”'],
+ ['Jin Lian','Lótus de Ouro','S',2,'yang',{baz:5000000},['mana',2],'“O preço era para ninguém aceitar. Vou precisar desfazer as malas.”'],
+ ['Sheng Quan','A Nascente Viva','S',2,'agua',{gua:6},['nv',6],'“Onde você pisou, nasceu água. Faz séculos que isso não acontecia.”'],
  ['Wen Xiang','Leitora de Fumaça','A',3,'yin',{im:20},['baz',2],'“O incenso desenhou você três vezes. Na terceira, acertou o nariz.”'],
- ['Mo Yu','Peixe de Tinta','B',3,'agua',{mana:[3,15]},['ess',1],'“Eu era um desenho no fundo do lago. A carpa insistiu para eu sair.”'],
- ['Xing Luo','Cartógrafa do Céu','S',3,'raio',{rui:120},['rec',20],'“Meu mapa tinha um buraco bem aqui. Era você.”'],
- ['He Ming','Canto da Garça','SS',3,'vento',{mana:[0,150]},['vis',3],'“Ela passou tantas manhãs falando de você que eu vim conferir.”'],
- ['Kong Jing','Espelho Vazio','SS',3,'yin',{rui:150},['nv',8],'“Não apareço em espelhos. Você olhou duas vezes. Obrigada.”'],
- ['Wu Xiang','A Sem Forma','SSS',3,'yang',{gua:8},['im',6],'“Que forma você quer que eu tenha? Brincadeira. Eu já escolhi.”']];
+ ['Mo Yu','Peixe de Tinta','C',3,'agua',{mana:[3,15]},['ess',1],'“Eu era um desenho no fundo do lago. A carpa insistiu para eu sair.”'],
+ ['Xing Luo','Cartógrafa do Céu','A',3,'raio',{rui:120},['rec',20],'“Meu mapa tinha um buraco bem aqui. Era você.”'],
+ ['He Ming','Canto da Garça','A',3,'vento',{mana:[0,150]},['vis',3],'“Ela passou tantas manhãs falando de você que eu vim conferir.”'],
+ ['Kong Jing','Espelho Vazio','S',3,'yin',{rui:150},['nv',8],'“Não apareço em espelhos. Você olhou duas vezes. Obrigada.”'],
+ ['Wu Xiang','A Sem Forma','S',3,'yang',{gua:8},['im',6],'“Que forma você quer que eu tenha? Brincadeira. Eu já escolhi.”']];
 CCEU.forEach((c,i)=>{ORDEM[c[3]].c.push(100+i)});
 // o que cada dom ajuda. Nenhum dá força direto: eles abrem caminho em outra parte do céu
 const DOM={nv:['Níveis de companheiras custam','−','%'],for:['As ruínas pedem','−','% de poder'],im:['Estágios imortais custam','−','% de Qi'],alt:['Chance de 4 estrelas no altar','+',' ponto'],cr:['As ruínas rendem','+','% de cristais'],vis:['Visitas guardadas nas Ilhas Errantes','+',''],caca:['A caçadora de ovos fica','+','% mais rápida'],pre:['Tudo no Bazar custa','−','%'],mana:['Chance de ovo especial por mana','+',' ponto'],rec:['As visitas voltam','+','% mais rápido'],cui:['Ovos especiais pedem','−',' dia de cuidado'],baz:['Frutos por dia no Bazar','+',' de cada'],ess:['Essência no Templo das Feras','+',' por visita']};
