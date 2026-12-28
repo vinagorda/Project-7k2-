@@ -480,7 +480,7 @@ const BAZAR=[['f0','Fruto da Lâmina',160,6,'Talento para a ordem da Lâmina'],[
 const BESTA_C={tal:{'2:2':4,'3:3':8,'3:4':20,'4:4':26,'4:5':55,'5:5':80},ref:[0,0,0,1,2,5],ess:v=>2+v, /* essências do vigor v para o v+1: cada vigor dá +1 de talento */ uv:.25,u:[0,0,0,.5,1,2.5],max:{2:2,3:4,4:5,5:5},sobe:{3:6,4:6},custoRef:r=>1+Math.floor(r/3),mult5:.46};
 // Jardim das Bestas: a energia do céu leva os pets de 2 a 3 estrelas, e o altar choca ovos celestes
 const JARDIM={ch4:.01,cacaOvo:43200,ovosNpc:3,
- mis:{nv:['Suba 5 níveis de companheiras',5],baz:['Compre 3 itens no Bazar Celestial',3],t9:['Vença 5 bestas T9 no mundo mortal',5],luta:['Vença 8 lutas no mundo mortal',8],tal:['Melhore 1 talento',1]},npc:['Qing He','Guardiã do Jardim','Ovo não tem pressa, você também não. Mas se puder ajudar hoje, eu separo três para você.']};
+ mis:{nv:['Suba 5 níveis de companheiras',5],baz:['Compre 3 itens no Bazar Celestial',3],pac:['Faça 10 pactos no Mundo Exterior',10],ilh:['Visite 2 vezes as Ilhas Errantes',2],tal:['Melhore 1 talento',1]},npc:['Qing He','Guardiã do Jardim','Ovo não tem pressa, você também não. Mas se puder ajudar hoje, eu separo três para você.']};
 
 // os quatro seres celestiais: bestas que tomaram forma humana. [nome, o que é, pintura provisória, cor, falas]
 const CELES=[

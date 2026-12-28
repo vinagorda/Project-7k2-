@@ -98,7 +98,7 @@ function aprimora(i){const c=custoUp(i);if(i.up>=10||s.pedra<c)return false;s.pe
 // ---- funções que abrem com o cultivo ----
 // o Auto abre pelas vitórias; quem já usava a Forja antes de ela ir para o T2 continua com ela (s.fja)
 const aberto=k=>k==='lauto'?Object.values(s.venc).some(v=>v>=BAL.vitoriasAuto):k==='forja'&&s.fja?true:Math.max(s.n,s.recorde)>=ABRE[k][0], fechado=k=>nomeReino(ABRE[k][0]);
-const novidades=()=>Object.keys(ABRE).filter(k=>aberto(k)&&!s.visAb[k]);
+const novidades=()=>s.nono?[]:Object.keys(ABRE).filter(k=>aberto(k)&&!s.visAb[k]);
 // ---- atributos ----
 const pilN=(id,t)=>Math.min(PIL_MAX,(s.per[id]||{})[t]||0), parR=(o,id,t)=>(o[id]||{})[t]||[0,0];
 // quantas Normais de um reino valem as pílulas tomadas, somando todos os tiers
@@ -146,7 +146,7 @@ function calc(){if(_c)return _c;
  const tq=s.tEq.filter(i=>i!=null&&s.tec[i]&&!ehArea(i)).map(tecMult),tm=tq.length?tq.reduce((a,b)=>a+b,0)/tq.length:1,usa=Math.min(.6,.22*tq.length);
  for(const e in ELEM){if(c.gArma!==1&&c.ea[e]>0){const y=c.ea[e]*(c.gArma-1);c.ea[e]+=y;c.fEl[e].push(['Peso da arma',y])}const x=c.ea[e]*c.atkP/100;if(x>0){c.ea[e]+=x;c.fEl[e].push(['Bônus de ataque +'+Math.round(c.atkP)+'%',x])}if(c.ren>1){c.er[e]*=c.ren;if(c.ea[e]>0){const z=c.ea[e]*(c.ren-1);c.ea[e]+=z;c.fEl[e].push(['Multiplicadores',z])}}if(c.elAlt&&c.ea[e]>0){const z=c.ea[e]*c.elAlt/100;c.ea[e]+=z;c.fEl[e].push(['Bênção do Núcleo',z])}const sb=st.arm[e]&&st.arm[e].b;if(sb){c.er[e]*=p(sb[2]);if(c.ea[e]>0){const z=c.ea[e]*sb[1]/100;c.ea[e]+=z;c.fEl[e].push([nS(e),z])}}}
  c.dom=s.eq.mao1&&ELEM[s.eq.mao1.el]?s.eq.mao1.el:Object.keys(ELEM).reduce((a,b)=>c.ea[b]>c.ea[a]?b:a); /* o golpe tem o elemento da arma principal; de mãos vazias, o do seu maior ataque elemental */c.eaMax=c.ea[c.dom];if(!c.eaMax)c.dom=null;
- c.golpeM=(1+(tm-1)*usa)*(1+c.crit/100*(c.critM-1));if(s.nono)corpoImortal(c);c.golpe=(c.atk+c.eaMax)*c.golpeM;c.poder=poderDe(c.golpe,c.def+Object.values(c.er).reduce((a,b)=>a+b,0)/9,c.hp)*BAL.daoJogador*ritmo(c.vel,13+4*maior());
+ c.golpeM=(1+(tm-1)*usa)*(1+c.crit/100*(c.critM-1));if(s.nono){if(s.elI)c.dom=s.elI;corpoImortal(c)}c.golpe=(c.atk+c.eaMax)*c.golpeM;c.poder=poderDe(c.golpe,c.def+Object.values(c.er).reduce((a,b)=>a+b,0)/9,c.hp)*BAL.daoJogador*ritmo(c.vel,13+4*maior());
  return _c=c}
 // depois da ascensão nada do mundo mortal conta: base fixa + o que veio do céu, sempre em números absolutos
 const petCeu=p=>p&&p.e>2?petMult(p):0;
@@ -156,7 +156,13 @@ function corpoImortal(c){const I=IMORTAL,q=bonusCeu(),p=petCeu(petAtivo());c.ceu
  for(const e in ELEM){c.er[e]=I.er;c.nega[e]=c.abs[e]=1;c.ea[e]=I.ea*(1+p)+q.ea;c.fEl[e]=[['Corpo imortal',I.ea]];if(p)c.fEl[e].push(['Pet',I.ea*p]);if(q.ea)c.fEl[e].push(['Mundo Imortal',q.ea])}c.eaMax=c.ea[c.dom||(c.dom=LINH[s.linh.id][1])]}
 // atravessar a Caverna: os ranques se completam, o corpo vira o imortal e todas as companheiras que você conhece sobem junto
 function ascendePlayer(){const c=calc();s.asc0={atk:c.atk,def:c.def,hp:c.hp,ea:c.eaMax,dao:c.poder};s.nono=s.imortal=true;s.qi=0;s.im=0;for(const k of ['l','f']){s.arv[GR[k].no]=3;s[GR[k].p]=Math.max(s[GR[k].p]||0,6);GR[k].o().temp=0}
- s.asc0.c=svs();sujo();cura()}
+ deixaMortal();s.asc0.c=svs();sujo();cura()}
+// a subida é só de ida: o que estava em andamento no mundo mortal termina aqui. Para ninguém ficar sem algo que só existia lá, as 25 companheiras sobem (as que você não conhecia, sem favor), os ovos por chocar nascem e todas as técnicas chegam ao tier 9
+function deixaMortal(){s.ativ='cultivar';s.exp.ac=0;s.via=null;s.fila=[];s.placas=[];s.bst=0;s.leilao=s.leilao.map(l=>({...l,meu:false}));AU=null;if(s.luta&&s.luta.o&&s.luta.o.modo!=='pal')s.luta=null;
+ COMP.forEach((_,k)=>{if(s.comp[k]==null)s.comp[k]=0});
+ if(s.choca)nascePet();for(const o of s.ovos){s.choca=o;nascePet()}s.ovos=[];
+ TEC.forEach((_,id)=>{s.tec[id]={t:9,e:1}});s.tEq=s.tEq.filter(i=>i!=null);for(let i=0;i<TEC.length&&s.tEq.length<nTec();i++)if(!s.tEq.includes(i))s.tEq.push(i);
+ if(!s.elI)s.elI=s.eq.mao1&&ELEM[s.eq.mao1.el]?s.eq.mao1.el:LINH[s.linh.id][1];for(const k in ABRE)s.visAb[k]=1}
 // Poder do Dao: junta golpe, defesa e vida num número só, igual para você e para os inimigos
 const poderDe=(atk,def,hp)=>Math.pow(atk,.55)*Math.pow(def,.15)*Math.pow(hp,.3)*5;
 const poderContra=e=>{const c=calc(),n=e.el.length||1,D=c.def+e.el.reduce((a,x)=>a+c.er[x],0)/n;let k=1;
@@ -181,7 +187,7 @@ const tipoLinh=()=>TIPOS[(s.linh.id*5+4)%8];
 const custoQi=(n=s.n)=>s.nono&&n===s.n?custoIm():custoMortal(n), custoMortal=n=>BAL.qiPlaca(n)*BAL.qiMeio(n)*BAL.qiMan(n)*Math.max(BAL.custoQi*Math.pow(BAL.custoQiCresce,Math.min(n,BAL.custoQiVira))*Math.pow(BAL.custoQiDepois,Math.max(0,n-BAL.custoQiVira)),BAL.ritmoIni(n)*60*BAL.taxaQi*Math.pow(BAL.taxaQiCresce,n));
 // segundos cultivando para encher um estágio, com o multiplicador de Qi dado
 const segEstagio=(n,m=calc().qiM)=>custoQi(n)/(BAL.taxaQi*Math.pow(BAL.taxaQiCresce,n)*m);
-const explorando=()=>s.ativ==='explorar'&&!(AU&&!AU.longe); // no Auto a exploração para; com o jogo escondido (AU.longe) é o Auto que para
+const explorando=()=>s.ativ==='explorar'&&!s.nono&&!(AU&&!AU.longe); // no Auto a exploração para; com o jogo escondido (AU.longe) é o Auto que para
 const taxaQi=()=>calc().qi;
 const precisaTrib=()=>menor()===EST-1&&!s.nono, podeRomper=()=>s.qi>=custoQi();
 // nenhuma vida ainda chegou ao Guardião do Portão (estágio 89)
@@ -235,7 +241,7 @@ function forcaPal(i){const G=guardiao(i),k=G[3],S=SALAO[k],f=PALACIO.u[k]*1e7*G[
 // ---- Mundo Exterior ----
 const podO=o=>svs().filter(k=>ordemDe(k)===o).reduce((a,k)=>a+svPod(k),0), extV=()=>Math.floor(s.ext.i/6), extJ=()=>s.ext.i%6, nomeVila=v=>EXT.nome[v%EXT.nome.length]+(v>=EXT.nome.length?' '+(Math.floor(v/EXT.nome.length)+1):'');
 const rendeP=()=>Math.max(1,Math.floor(podO(2)/EXT.div)), rendeT=()=>Math.max(1,Math.floor(podO(1)/EXT.div));
-function criaPacto(n){n=Math.min(n,s.ext.cp);if(!s.nono||n<1)return 0;const q=rendeP()*n;s.ext.cp-=n;s.ext.p+=q;mudou=true;return q}
+function criaPacto(n){n=Math.min(n,s.ext.cp);if(!s.nono||n<1)return 0;contaJ('pac',n);const q=rendeP()*n;s.ext.cp-=n;s.ext.p+=q;mudou=true;return q}
 function chamaTropa(n){const c=rendeT();n=Math.min(n,s.ext.ct,Math.ceil(s.ext.p/c));if(!s.nono||n<1||s.ext.p<1)return 0;const q=Math.min(s.ext.p,c*n);s.ext.ct-=n;s.ext.p-=q;s.ext.t+=q;mudou=true;return q}
 const perdaExt=(i=s.ext.i)=>{const v=Math.floor(i/6),g=EXT.g(v);return Math.max(1,Math.round(EXT.n(v)*EXT.peso[i%6]*clamp(Math.pow(g/Math.max(1,podO(0)),.7)*Math.pow(g/Math.max(1,podO(3)),.5),EXT.min,EXT.max)))};
 function lutaExt(){if(!s.nono||extJ()>4)return null;const p=perdaExt();if(s.ext.t<p)return null;const v=extV(),cr=EXT.cr(v);const jd=MTZ.jade(v),ty=extJ()%2?'i':'y';s.ext.t-=p;s.ext.i++;s.cr+=cr;s.mtz[ty]+=jd;mudou=true;return{p,cr,[ty]:jd}}
@@ -252,7 +258,7 @@ function sobeM(i,m=1){const M=s.mtz,T=TRIG[i],b=MTZ.b.findIndex(x=>x[1]===T[3]),
 // gasta tudo sempre na posição mais baixa de cada jade
 function igualaM(){let r=null;for(let k=0;k<5000;k++){const l=[...Array(8).keys()].filter(i=>s.mtz[TRIG[i][4]]>=MTZ.custo(s.mtz.n[i])).sort((a,b)=>s.mtz.n[a]-s.mtz.n[b]);if(!l.length)break;const x=sobeM(l[0]);if(!x)break;r={q:(r?r.q:0)+1,f:x.f??(r&&r.f),t:x.t||r&&r.t}}return r}
 // ---- Jardim das Bestas ----
-function jardim(){const h=hojeN(),J=s.jar;if(J.d!==h){const l=Object.keys(JARDIM.mis);J.d=h;J.k=[0,1,2].map(j=>l[(h+j*2)%l.length]);J.p={};J.r={}}return J}
+function jardim(){const h=hojeN(),J=s.jar;if(J.d!==h||J.k.some(k=>!JARDIM.mis[k])){const l=Object.keys(JARDIM.mis);J.d=h;J.k=[0,1,2].map(j=>l[(h+j*2)%l.length]);J.p={};J.r={}}return J}
 function contaJ(k,n){if(!s.imortal)return;const J=jardim();if(J.k.includes(k)&&!J.r[k])J.p[k]=Math.min(JARDIM.mis[k][1],(J.p[k]||0)+n)}
 const misJ=k=>{const J=jardim();return J.r[k]?2:(J.p[k]||0)>=JARDIM.mis[k][1]?1:0};
 function recebeJ(k){if(misJ(k)!==1)return false;s.jar.r[k]=1;s.jar.ov++;mudou=true;return true}
@@ -270,7 +276,7 @@ function cuidaOvo(id){const o=s.cel.n.find(x=>x.id===+id);if(!o||o.d===hojeN())r
 function chocaEsp(){if(!s.imortal||s.jar.oe<1)return null;s.jar.oe--;let e=3,x=rnd();for(const [n,c] of CEL.chance){if(x<c){e=n;break}x-=c}const p={id:s.prox++,i:sorteiaCeu(e),e,n:e};s.pets.push(p);if(!petAtivo())s.pet=p.id;sujo();return p}
 function vigorPet(id){const p=s.pets.find(x=>x.id===+id);if(!p||p.e<3||s.ess<BESTA_C.ess(p.v||0))return false;s.ess-=BESTA_C.ess(p.v||0);p.v=(p.v||0)+1;sujo();return true}
 // uma visita às ilhas: devolve {i: ilha, tx: o que aconteceu, ovo, cel, amiga}
-function visitaIlha(){if(!s.imortal||s.ilh.c<1)return null;s.ilh.c--;mudou=true;const L=ILHA.l,i=pesado(L.map((_,k)=>k),k=>L[k][4]),q=L[i][5],r={i};
+function visitaIlha(){if(!s.imortal||s.ilh.c<1)return null;s.ilh.c--;contaJ('ilh',1);mudou=true;const L=ILHA.l,i=pesado(L.map((_,k)=>k),k=>L[k][4]),q=L[i][5],r={i};
  if(typeof q==='number'){r.cel=q;if(s.cel.a[q]<CEL.amiga){s.cel.a[q]++;r.amiga=s.cel.a[q]===CEL.amiga;r.tx=r.amiga?CELES[q][0]+' agora é sua amiga':'Amizade '+s.cel.a[q]+' de '+CEL.amiga}else{r.ovo=maisMana(q)===2;r.tx='+1 de mana'+(r.ovo?' e um ovo especial':'')}return r}
  if(q==='fr'){const o=ri(4),n=1+ri(3);s.fr[o]+=n;r.tx=ORDEM[o].f+' ×'+n}
  if(q==='cr'){const n=Math.round(Math.max(30,taxaCr()*40));s.cr+=n;r.tx=num(n)+' cristais'}
@@ -337,7 +343,7 @@ function eficacia(el,alvo){if(!el)return 1;let v=0,d=0;for(const a of alvo){if(V
 const ataqueContra=alvo=>{const c=calc();return c.atk+c.eaMax*eficacia(c.dom,alvo)};
 const nTec=()=>BAL.slotsTec.filter(m=>maior()>=m).length;
 // força da técnica: o tier do melhor manual do elemento que chegou ao 45, mais as estrelas (marco 90 e talento Eco da Técnica)
-const estrelas=id=>{const q=s.tec[id];return !q||q.t<0?0:(q.e||0)+(s.arv.k7?1:0)};
+const estrelas=id=>{if(s.nono)return 2;const q=s.tec[id];return !q||q.t<0?0:(q.e||0)+(s.arv.k7?1:0)};
 const forcaTec=(t,n)=>POT.forca[t+1]*(1+POT.estrela*n);
 const tecMult=id=>TEC[id][3]*forcaTec(s.tec[id].t,estrelas(id));
 const efVal=(f,t)=>{const [a,b]=EFEITO[f];return a+(b-a)*(t+1)/10}, efTec=id=>efVal(TEC[id][2],s.tec[id].t), txEf=(id,t)=>EFEITO[TEC[id][2]][2](Math.round(efVal(TEC[id][2],t)*100)+'%');
@@ -366,10 +372,10 @@ function acao(tipo,id){if(!F||F.fim)return;if(F.pend){fechaRodada();if(!F||F.fim
   const d=f==='area'?0:bate(tecMult(id),t[1],f==='rompe'?v:0,nomeTec(id),'tec');
   if(f==='rompe')marca(F.e,'rompe','−'+pc(v)+' def',0);if(f==='queima'||f==='veneno')F.e.dot={d:d*v,n:3,k:f};if(f==='escudo'){F.escudo=v;marca(F,'escudo',TXD(v),1);fxe({t:'escudo'})}if(f==='cura'){s.hp=Math.min(c.hp,s.hp+c.hp*v);marca(F,'cura','+'+pc(v)+' vida',1);fxe({t:'cura',d:c.hp*v})}if(f==='drena'){s.hp=Math.min(c.hp,s.hp+d*v);marca(F,'cura','+'+num(d*v)+' vida',1);fxe({t:'cura',d:d*v})}if(f==='atordoa'&&rnd()<v){F.e.atord=1;marca(F.e,'atord','Atordoado',0);fxe({t:'atordoa',i:F.es.indexOf(F.e)});diz(F.e.nome+' ficou atordoado.')}
   if(f==='aurora'){s.en=Math.min(c.en,s.en+c.en*v);marca(F,'en','+'+pc(v)+' energia',1)}if(f==='duplo'&&F.e.hp>0&&rnd()<v){marca(F,'duplo','Golpe duplo',1);bate(tecMult(id)*.6,t[1],0,'O segundo corte','tec')}}
- else if(tipo==='final'){if(F.carga<100)return;F.carga=0;const [n,m]=FINAL[armaAt()];const alvo=F.e;bate(m*((s.mae[armaAt()]||{}).lv>=67?1.3:1),null,true,n,'final');alvo.qd=BAL.quebra+1}
+ else if(tipo==='final'){if(F.carga<100)return;F.carga=0;const [n,m]=FINAL[armaAt()];const alvo=F.e;bate(m*(s.nono||(s.mae[armaAt()]||{}).lv>=67?1.3:1),null,true,n,'final');alvo.qd=BAL.quebra+1}
  else if(tipo==='focar'){F.foco=1;fxe({t:'foco'});F.carga=Math.min(100,F.carga+20);s.en=Math.min(c.en,s.en+c.en*.25);diz('Você reúne Qi: recupera 25% da energia e o próximo golpe sai 40% mais forte.')}
  else if(tipo==='defender'){F.def=true;marca(F,'def',TXD(.6),1);fxe({t:'defende'});s.en=Math.min(c.en,s.en+c.en*.1);diz('Você assume postura de defesa.')}
- else{const duas=s.eq.mao1&&s.eq.mao2&&ehArma(s.eq.mao2.p);bate(1,null,false,'Seu ataque');if(duas&&rnd()<.3)bate(.6,null,false,'A segunda arma')}
+ else{const duas=s.nono||s.eq.mao1&&s.eq.mao2&&ehArma(s.eq.mao2.p);bate(1,null,false,'Seu ataque');if(duas&&rnd()<.3)bate(.6,null,false,'A segunda arma')}
  F.carga=Math.min(100,F.carga+(tipo==='final'||tipo==='fugir'?0:BAL.cargaTurno));
  for(const e of F.es)if(e.dot&&e.hp>0){e.hp-=e.dot.d;fxe({t:'dot',i:F.es.indexOf(e),d:e.dot.d,k:e.dot.k});diz(e.nome+' sofre '+num(e.dot.d)+(e.dot.k==='queima'?' de queimadura':' de veneno'));if(--e.dot.n<=0)e.dot=null}
  for(const k in F.cd)if(F.cd[k]>0)F.cd[k]--;
@@ -440,7 +446,7 @@ function marcosDe(id){const m=s.man[id];m.mk=m.mk||0;while(m.mk<4&&m.lv>=MARCOS[
 // lição do dia: três por dia, na ordem que o dia sortear
 function liDia(){const h=hojeN();if(!s.lic||s.lic.d!==h){const l=Object.keys(LICAO.k).filter(k=>k!=='cria'||s.st.criados>4),i=l.length>3?h%l.length:0;s.lic={d:h,k:[0,1,2].map(j=>l[(i+j)%l.length]),p:{},r:{}}}return s.lic}
 const licOk=k=>{const l=liDia();return !l.r[k]&&(l.p[k]||0)>=LICAO.k[k][2]}, licPronta=()=>liDia().k.filter(licOk).length;
-function contaLic(k,n=1){if(!s.criado)return;const l=liDia(),q=LICAO.k[k];if(!q||!l.k.includes(k)||l.r[k]||(l.p[k]||0)>=q[2])return;l.p[k]=Math.min(q[2],(l.p[k]||0)+n);if(l.p[k]>=q[2]){avisa('Lição do dia pronta: '+q[0]+'. Receba em Herói, Manuais.','ouro');mudou=true}}
+function contaLic(k,n=1){if(!s.criado||s.nono)return;const l=liDia(),q=LICAO.k[k];if(!q||!l.k.includes(k)||l.r[k]||(l.p[k]||0)>=q[2])return;l.p[k]=Math.min(q[2],(l.p[k]||0)+n);if(l.p[k]>=q[2]){avisa('Lição do dia pronta: '+q[0]+'. Receba em Herói, Manuais.','ouro');mudou=true}}
 function recebeLic(k){if(!licOk(k))return false;s.lic.r[k]=1;s.bst=(s.bst||0)+LICAO.horas*3600;mudou=true;avisa('Mente clara: compreensão em dobro por mais '+LICAO.horas+' horas.','ouro');return true}
 const taxaMan=(b=true)=>BAL.estudoMan*calc().comp*(b&&s.bst>0?LICAO.mult:1);
 const pedrasPor=t=>4*Math.pow(2.2,t);
@@ -457,7 +463,7 @@ function saqueia(t,i,m=1){const c=calc();m*=1+c.saqueP/100;const out=[];const p=
  return out}
 function fimLuta(r){const o=F.o,c=calc();fxe({t:'fim',r,chefe:F.chefe});F.fim=r;F.saque=[];
  if(r==='derrota'){s.ferido=true;s.st.quedas++;avisa((o.modo==='caca'?'O Auto parou: você':'Você')+' caiu diante de '+F.e.nome+'.','ruim')}
- if(r==='vitoria'){xpMaes(1);contaJ('luta',1);if((o.modo==='besta'||o.modo==='caca')&&o.t===9)contaJ('t9',1);if(o.modo!=='caca')contaMis('luta',9);
+ if(r==='vitoria'){xpMaes(1);if(o.modo!=='caca')contaMis('luta',9);
   if(o.modo==='besta'||o.modo==='caca'){const k=o.t+'-'+o.i;s.st.mortes++;contaMis('caca',o.t);let m=o.modo==='caca'?BAL.lootAuto*(1+c.autoP/100):1;if(o.matilha)m*=3;if(o.poss)m*=1.8;if(o.bonus&&BESTAS[o.t][o.i][2]===tipoDia())m*=2;
    if(o.modo==='besta')s.venc[k]=(s.venc[k]||0)+1;
    const au=o.modo==='caca'&&AU,g0=Gn,p0=s.pedra;if(au)Gn=au.g;F.saque=saqueia(o.t,o.i,m);if(au){Gn=g0;au.n++;au.ped+=s.pedra-p0;au.xm+=F.xm}}
@@ -496,7 +502,7 @@ function achado(){const {r,l}=s.exp,t=tierLocal(r,l),c=calc(),lk=r+'-'+l,m=1+s.f
  s.exp.ult=m1;mudou=true;return m1} // só item novo vira aviso (em descobre)
 function localAberto(r,l){return s.guard[r]>l}
 const regAberta=r=>r===0||s.guard[r-1]>=6;
-function podeGuarda(r,l){return l<6&&s.guard[r]===l&&regAberta(r)}
+function podeGuarda(r,l){return !s.nono&&l<6&&s.guard[r]===l&&regAberta(r)}
 // ---- ofícios ----
 const receita=id=>[...RECEITA.alq,...RECEITA.form,...RECEITA.forja].find(r=>r[0]===id), nomeRec=id=>receita(id)[1], ehPeca=id=>id.startsWith('g_'), bancaDe=id=>ehPeca(id)?'forja':RECEITA.alq.some(r=>r[0]===id)?'alq':'form';
 const poeR=(o,id,t,r,q)=>{if(!r)return;const l=o[id]||(o[id]={}),v=l[t]||(l[t]=[0,0]);v[r-1]+=q}, pilQtd=(id,t,r)=>r?parR(s.pilR,id,t)[r-1]:temPil(id,t)-parR(s.pilR,id,t)[0]-parR(s.pilR,id,t)[1];
@@ -608,7 +614,7 @@ function quadro(){const S=s.seita,h=hojeN();if(!S||S.dia===h)return;let q=0;for(
 function entraSeita(el){if(!aberto('seita')||s.seita||!naCid(cidDoEl(el)))return false;s.seita={el,c:0,mer:0,tot:0,riv:0,mis:[]};quadro();sujo();avisa('Você entrou: '+SEITA[el][0]+'.','ouro');return true}
 function saiSeita(){if(!s.seita)return;avisa('Você deixou: '+SEITA[s.seita.el][0]+'.');s.seita=null;sujo()}
 const feitoMis=m=>m.k==='entrega'?tem(m.m,m.t)>=m.q:m.p>=m.q;
-function contaMis(k,t,n=1){if(t>=Math.min(9,maior())-1)contaLic(k,n);if(s.seita)for(const m of s.seita.mis)if(m.on&&m.k===k&&t>=m.t&&m.p<m.q){m.p=Math.min(m.q,m.p+n);if(m.p>=m.q){avisa('Missão da seita pronta: '+MISSAO[k][0]+'. Receba em Diárias.','ouro');mudou=true}}}
+function contaMis(k,t,n=1){if(s.nono)return;if(t>=Math.min(9,maior())-1)contaLic(k,n);if(s.seita)for(const m of s.seita.mis)if(m.on&&m.k===k&&t>=m.t&&m.p<m.q){m.p=Math.min(m.q,m.p+n);if(m.p>=m.q){avisa('Missão da seita pronta: '+MISSAO[k][0]+'. Receba em Diárias.','ouro');mudou=true}}}
 function daMerito(q){s.seita.mer+=q;s.seita.tot+=q}
 function entregaMis(i,quieto){const m=s.seita&&s.seita.mis[i];if(!m||m.ok||!feitoMis(m))return false;if(m.k==='entrega')ganhaMat(m.m,m.t,-m.q);const p=Math.round(pedrasPor(m.t)*40),q=merMis(m);daMerito(q);s.pedra+=p;m.ok=1;if(m.ant)s.seita.mis.splice(i,1);mudou=true;if(!quieto)avisa('+'+q+' de mérito e ◆ '+num(p),'ouro');return true}
 // uma guarda por vez: a que está correndo agora
@@ -766,6 +772,7 @@ let relConq=0;
 function passo(dt){if((relConq+=dt)>5){relConq=0;confereCC();if(s.cid!=null)s.visC[s.cid]=1;checaConq()}if(s.choca&&(s.choca.r-=dt)<=0)nascePet();const c=calc();{const q=daoAlma(c.poder);if(q>(s.dao||0))s.dao=q}s.st.tempo+=dt;
  s.qi=Math.max(s.qi,Math.min(teto(),s.qi+taxaQi()*dt));if(s.imortal){s.cr+=taxaCr()*dt/60;const I=s.ilh;const im=ilhaMax(),ir=ilhaRec();if(I.c<im){I.ac+=dt;while(I.ac>=ir&&I.c<im){I.ac-=ir;I.c++;mudou=true}if(I.c>=im)I.ac=0}const X=s.ext;for(const [c,a] of [['cp','ap'],['ct','at']])if(X[c]<EXT.cap){X[a]+=dt;const n=Math.floor(X[a]/EXT.rec);if(n){X[a]-=n*EXT.rec;X[c]=Math.min(EXT.cap,X[c]+n);mudou=true}if(X[c]>=EXT.cap)X[a]=0}const J=s.jar;if(J.ca!=null){J.ac+=dt/cacaSeg();if(J.ac>=1){const n=Math.floor(J.ac);J.ac-=n;J.ov+=n;mudou=true}}}
  const lutando=F&&!F.fim||!!AU; /* no Auto a vida não volta entre as lutas */if(!lutando){s.hp=Math.min(c.hp,s.hp+c.rHp*dt*(s.ferido?2:1));s.en=Math.min(c.en,s.en+c.rEn*dt);if(s.ferido&&s.hp>=c.hp){s.ferido=false;mudou=true}}
+ if(s.nono)return; /* daqui para baixo é só mundo mortal */
  {const b=Math.min(dt,s.bst||0);ganhaXpMan(manTreino(),taxaMan(false)*(dt+b*(LICAO.mult-1)));if(b){s.bst-=b;if(s.bst<=1e-6){s.bst=0;mudou=true}}}
  for(const p of s.placas)p.r-=dt;if(s.placas.some(p=>p.r<=0)){s.placas=s.placas.filter(p=>p.r>0);sujo()}
  if(explorando()){s.exp.ac+=dt;const q=segExpl();while(s.exp.ac>=q){s.exp.ac-=q;achado()}}
@@ -779,12 +786,12 @@ function passo(dt){if((relConq+=dt)>5){relConq=0;confereCC();if(s.cid!=null)s.vi
  for(let i=0;i<s.leilao.length;i++){const l=s.leilao[i];l.r-=dt;if(rnd()<.0012*dt&&proxLance(l)<=l.max&&(l.meu||!l.npc||rnd()<.5)){if(l.meu){s.pedra+=l.lance;avisa(NPCS[i]+' cobriu seu lance em '+nomeOf(l.o)+'.')}l.lance=proxLance(l);l.meu=false;l.npc=NPCS[ri(6)]}
   if(l.r<=0){if(l.meu){recebe(l.o);s.st.leilao=(s.st.leilao||0)+1;avisa('Leilão vencido: '+nomeOf(l.o),'ouro')}s.leilao[i]=novoLote();mudou=true}}
  for(const b in s.enc)if(sabeAlgo(b))while(s.enc[b].length<3)s.enc[b].push(novaEnc(b))}
-function avanca(seg){if(s.entre){s.t=Date.now();return null}const max=BAL.offlineHoras*3600;seg=Math.min(seg,max);const longo=seg>30;if(longo){mudo=true;Gn={}}const a=longo?{n:s.n,qi:s.qi,pedra:s.pedra,ach:s.st.achados,mor:s.st.mortes,cri:s.st.criados,cid:s.cid,di:s.diario[0]}:null;
+function avanca(seg){if(s.entre){s.t=Date.now();return null}const max=BAL.offlineHoras*3600;seg=Math.min(seg,max);const longo=seg>30;if(longo){mudo=true;Gn={}}const a=longo?{n:s.n,cr0:s.cr,qi:s.qi,pedra:s.pedra,ach:s.st.achados,mor:s.st.mortes,cri:s.st.criados,cid:s.cid,di:s.diario[0]}:null;
  // ausência longa: passos maiores
  const p=seg>86400?30:seg>7200?3:1;let r=seg;while(r>0){const d=Math.min(r,p);atraso=longo?r-d:0;passo(d);r-=d}
- atraso=0;if(longo){mudo=false;const itens=Object.entries(Gn).map(([n,o])=>[n,o.q,o.c]).sort((a,b)=>b[1]-a[1]);Gn=null;checaConq();const di=s.diario.indexOf(a.di);return{itens,enc:a.di?(di<0?s.diario.length:di):s.diario.length,cid:s.cid!==a.cid&&!s.via?CID[s.cid][0]:'',seg,qi:s.qi-a.qi,pedra:s.pedra-a.pedra,ach:s.st.achados-a.ach,mor:s.st.mortes-a.mor,cri:s.st.criados-a.cri}}return null}
+ atraso=0;if(longo){mudo=false;const itens=Object.entries(Gn).map(([n,o])=>[n,o.q,o.c]).sort((a,b)=>b[1]-a[1]);Gn=null;checaConq();const di=s.diario.indexOf(a.di);return{itens,enc:a.di?(di<0?s.diario.length:di):s.diario.length,cid:s.cid!==a.cid&&!s.via?CID[s.cid][0]:'',seg,cr:s.cr-a.cr0,qi:s.qi-a.qi,pedra:s.pedra-a.pedra,ach:s.st.achados-a.ach,mor:s.st.mortes-a.mor,cri:s.st.criados-a.cri}}return null}
 // explorar é a atividade padrão assim que o primeiro local é vencido
-function mudaAtiv(a){s.ativ=a!=='cultivar'&&localAberto(s.exp.r,s.exp.l)?'explorar':'cultivar';sujo()}
+function mudaAtiv(a){s.ativ=a!=='cultivar'&&!s.nono&&localAberto(s.exp.r,s.exp.l)?'explorar':'cultivar';sujo()}
 // ---- Auto: repete a mesma luta na tela, só com ataque normal. Vai no salvamento só para voltar sozinho quando a página recarrega (atualização do jogo, celular): se passou de BAL.autoVolta segundos, encerra. A tela chama passoAuto() a cada golpe
 let AU=null;
 function ligaAuto(o){if(s.ferido){avisa('Espere a vida encher para voltar à luta.','ruim');return false}F=null;AU={o:{...o,modo:'caca'},n:0,tp:0,ped:0,xm:0,g:{}};iniciaLuta(AU.o);return true}
@@ -838,7 +845,7 @@ function abre(txt){const v=JSON.parse(txt);if(!v||v.v!==VERSAO||typeof v.n!=='nu
   if(s.luta&&s.luta.o&&s.luta.o.modo==='guarda')s.luta=null;s.mapa=2;if(p)avisa('O mapa de Explorar foi refeito: agora cada local é mais forte que o anterior. O que você já tinha força para abrir continua aberto.','ouro')}
  umPorCidade();
  if(s.criado){tecInicial();arrumaMan();for(const a in s.mAt)herda(s.mAt[a])}
- if(!v.livN){s.livr={};s.livN=1} /* as livrarias passaram a vender até o tier do jogador: renova o acervo antigo */ if(s.cid==null){s.cid=cidDoEl(LINH[s.linh.id][1]);s.lojas={};s.livr={}} /* saves de antes das viagens */ if(s.torre>=VOZ_ANDAR&&s.comp[VOZ]==null)s.comp[VOZ]=0;if(s.prova){for(const b in MESTRA)if(s.prova[b]&&s.comp[MESTRA[b]]==null)s.comp[MESTRA[b]]=0;delete s.prova} /* antes era uma artesã só */ s.guard.forEach((x,i)=>{const k=compDaReg(i);if(x>=6&&s.comp[k]==null)s.comp[k]=0}); F=null;AU=null;{const a=v.au;delete s.au;if(a&&a.o&&BESTAS[a.o.t]&&!s.ferido&&s.hp>0&&!s.entre){if(Date.now()-v.t<BAL.autoVolta*1e3)AU=a;else avisa('O Auto parou porque o jogo ficou fechado. Foram '+a.n+(a.n===1?' vitória.':' vitórias.'))}}mudaAtiv('explorar');if(!v.autoN){if(s.ativ&&v.ativ==='cacar')avisa('O Auto mudou: agora ele luta na tela, com o jogo aberto, e a exploração segue junto.','ouro');if(s.arv.c4){const n=ARV.find(x=>x[0]==='c4');let q=0;for(let k=0;k<s.arv.c4;k++)q+=custoNo(n,k);s.alma+=q;s.arv.c4=0;avisa('O talento Respirar em Movimento mudou. Seus '+q+' pontos de alma voltaram.','ouro')}s.autoN=1}delete s.caca;delete s.junto;if(!v.num){ /* números menores: tudo é recalculado sozinho, só o Qi guardado e a luta aberta precisam de conversão */s.num=2;if((v.esc||9)===EST)s.qi*=Math.pow(BAL.esc.qi,s.n);s.luta=null;if(s.asc0)for(const k of ['atk','def','hp','ea','dao'])s.asc0[k]*=.003;if(s.criado)setTimeout(()=>avisa('Os números do jogo ficaram menores e mais fáceis de ler. Você e todos os inimigos mudaram juntos: sua força continua a mesma.','ouro'),0)}sujo();if(!v.num)cura();if(v.im==null){/* antes do Mundo Imortal existir: quem ascendeu ganha o corpo imortal; quem renasceu depois passa pela Caverna */if(s.nono&&!s.entre){s.nono=false;_c=null;s.cav=SALAO.length;ascendePlayer()}else s.nono=s.imortal=false}{const L=s.luta;s.luta=null;voltaLuta(L)}}
+ if(!v.livN){s.livr={};s.livN=1} /* as livrarias passaram a vender até o tier do jogador: renova o acervo antigo */ if(s.cid==null){s.cid=cidDoEl(LINH[s.linh.id][1]);s.lojas={};s.livr={}} /* saves de antes das viagens */ if(s.torre>=VOZ_ANDAR&&s.comp[VOZ]==null)s.comp[VOZ]=0;if(s.prova){for(const b in MESTRA)if(s.prova[b]&&s.comp[MESTRA[b]]==null)s.comp[MESTRA[b]]=0;delete s.prova} /* antes era uma artesã só */ s.guard.forEach((x,i)=>{const k=compDaReg(i);if(x>=6&&s.comp[k]==null)s.comp[k]=0}); if(s.nono){deixaMortal();s.ceu=true}F=null;AU=null;{const a=v.au;delete s.au;if(a&&a.o&&BESTAS[a.o.t]&&!s.ferido&&s.hp>0&&!s.entre){if(Date.now()-v.t<BAL.autoVolta*1e3)AU=a;else avisa('O Auto parou porque o jogo ficou fechado. Foram '+a.n+(a.n===1?' vitória.':' vitórias.'))}}mudaAtiv('explorar');if(!v.autoN){if(s.ativ&&v.ativ==='cacar')avisa('O Auto mudou: agora ele luta na tela, com o jogo aberto, e a exploração segue junto.','ouro');if(s.arv.c4){const n=ARV.find(x=>x[0]==='c4');let q=0;for(let k=0;k<s.arv.c4;k++)q+=custoNo(n,k);s.alma+=q;s.arv.c4=0;avisa('O talento Respirar em Movimento mudou. Seus '+q+' pontos de alma voltaram.','ouro')}s.autoN=1}delete s.caca;delete s.junto;if(!v.num){ /* números menores: tudo é recalculado sozinho, só o Qi guardado e a luta aberta precisam de conversão */s.num=2;if((v.esc||9)===EST)s.qi*=Math.pow(BAL.esc.qi,s.n);s.luta=null;if(s.asc0)for(const k of ['atk','def','hp','ea','dao'])s.asc0[k]*=.003;if(s.criado)setTimeout(()=>avisa('Os números do jogo ficaram menores e mais fáceis de ler. Você e todos os inimigos mudaram juntos: sua força continua a mesma.','ouro'),0)}sujo();if(!v.num)cura();if(v.im==null){/* antes do Mundo Imortal existir: quem ascendeu ganha o corpo imortal; quem renasceu depois passa pela Caverna */if(s.nono&&!s.entre){s.nono=false;_c=null;s.cav=SALAO.length;ascendePlayer()}else s.nono=s.imortal=false}{const L=s.luta;s.luta=null;voltaLuta(L)}}
 // saves antigos tinham manuais de Arma
 function limpaArma(){for(const k in s.man)if(!manDe(k))delete s.man[k];delete s.mAt.arma;const ruim=o=>o&&o.k==='man'&&!manDe(o.id);for(const k in s.lojas)if(s.lojas[k].it.some(ruim))delete s.lojas[k];s.leilao=s.leilao.filter(l=>{if(!ruim(l.o))return true;if(l.meu)s.pedra+=l.lance;return false})}
 // cópias feitas antes de cada reset (guarda as 5 últimas)

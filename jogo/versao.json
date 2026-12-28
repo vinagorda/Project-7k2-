@@ -1,10 +1,10 @@
 {
-"v": 1798470735,
-"nome": "28/12 12h12",
+"v": 1798471411,
+"nome": "28/12 12h23",
 "app": 1,
 "arquivos": {
 "app.js": "4b5cbe60a522275b406e812c1244278835fe9ef7bae29324276280d8917a4bfc",
-"dados.js": "f32d6bbcb98bd1b257c8c07a81f6b454aad9bef19c4cab72271c2d77fb92160e",
+"dados.js": "26eb99d4d1831df488594f898810805351c637d53e1eb2b2d52b742c3998bdc9",
 "efeitos.js": "7e319d4c8abeed3ec5dceca4717f2de5ca929394184544c3bd0000bdd20f5bf0",
 "estilo.css": "98ab558fb2bc76fe8dbb0eef12293fbc1e1eccf2fe742781c68471d7b4559314",
 "fontes.css": "61ee44dcdad61239627e1e7d19fe988179eb5399a86681e9cabf215a9b9e7f1e",
@@ -12,7 +12,7 @@
 "fontes/figtree600.woff2": "9a129c7db1e2fea5cb3fe10a3a3ffb421c08a75447ca6910d152ed934cb4cc81",
 "fontes/figtree700.woff2": "51ac6ed41fc5785d45f9d1e2b9c51cc6bb7e5069435ce8d2b6cddff92cc386b0",
 "fontes/marcellus400.woff2": "12cb13cfecccc112cbfea843c3cc485bab95f9918340b8eddb0c546b98a9ee62",
-"guia.js": "e1bf0c5aae3b11f5b2b2fe6b58094dd9a8307a96d9fb14cd4805eff181082060",
+"guia.js": "a7dc00077c8fd5724e55c3be3b3246713ed021d9dd5ea6f9ed15ae89c277539b",
 "icones.js": "d0ce21964083b9461382ee23368a9b1bc71ae5aa0afb49b3f9df8e142b4e5ad6",
 "img/a_agua.webp": "9207af8b51ed0305d2a21f167d22b1e1ea3af7720f7e9ec09fdc93a919a2905f",
 "img/a_fogo.webp": "45c99f2e55b0b41a1d9ecc42bf97b27d306f414d34411c207fef30f780cfddff",
@@ -416,8 +416,8 @@
 "img/x_ovoc.webp": "918655e7197f82c2a799cbc5fe68f2459e75c25dddaaf1f26dd53d4aaf1f8779",
 "img/x_torre.jpg": "9983fd4e94ab58baf39f0218f09634fcde4d04760c8bac642ad2ca049dc2e69e",
 "index.html": "372a91877c3c38c269dbbbe6dcb2fe3ad62aaf5cea57917e5052b87e2538910d",
-"jogo.js": "b6804ad3eb2cb0f2dacbb742ab2df05666975a37ab0b9bf75ff6c1302728be15",
+"jogo.js": "d6f5903e8a3d5c8fa9342e3dade90da84980a7046bb40c647303b2c94a57afdd",
 "retratos.js": "840406919be24a0e2a9db16c9446d5c8a83a5b1a2793352beaa175a906b416dc",
-"tela.js": "432005feeece56393089b5c5ff71092c43b891ffa66c49bfb4d2a1916af0db11"
+"tela.js": "8e7f4d48767d473a793b666edfc5cd54454b8db4c2aebdab3ae64161244b78e1"
 }
 }

@@ -204,6 +204,6 @@ const TOUR={
 };
 const val=(v,...a)=>typeof v==='function'?v(...a):v;
 // a lição da vez: uma novidade aberta tem prioridade; senão, a próxima do começo
-const licao=()=>s.tut.nv&&TOUR[s.tut.nv]?{t:ABRE[s.tut.nv][1],nv:s.tut.nv,...TOUR[s.tut.nv]}:LICOES[s.tut.i]||null;
+const licao=()=>s.nono?null:s.tut.nv&&TOUR[s.tut.nv]?{t:ABRE[s.tut.nv][1],nv:s.tut.nv,...TOUR[s.tut.nv]}:LICOES[s.tut.i]||null;
 function fimLicao(){const l=licao();if(!l)return;if(l.nv){s.visAb[l.nv]=1;delete s.tut.nv;if(l.p)s.pedra+=l.p;if(l.jade)s.jade+=l.jade;s.tut.pr=0;avisa(l.t+': você já sabe usar.'+(l.p?' ◆ '+l.p:l.jade?' ❖ '+l.jade:''),'ouro')}
  else{s.tut.i++;s.tut.fl={};s.pedra+=l.g;s.tut.pr=l.g;avisa('Lição concluída: '+l.t+'. ◆ '+l.g,'ouro')}sujo()}
