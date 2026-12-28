@@ -2,10 +2,11 @@
 const BAL={cicatriz:t=>t===8?.5:.6,
  uniao:[.42,.6], // corpo e sangue no SS ou acima: força do Guardião do Portão (estágio 90) e da ascensão (só para quem passou o Portão de primeira). É a recompensa de quem investe bem na Árvore: dá para fechar em 3 vidas
 
- base:1.2,            // força cresce 1,2x por estágio
+ base:1.13,           // força cresce 1,13x por estágio (era 1,2: os números ficavam grandes demais). Bestas, guardiões, torre, rivais e tribulações saem da mesma curva
+ esc:{de:1.2,anc:Math.pow(1.13/1.2,6),w:[.813,.823,.858,.896,.939,.982,1.017,1.046,1.07,1.07],qi:1.08/1.16}, // anc: ajuste de itens e pílulas, que são do começo do tier; w: ajuste do inimigo por posição dentro do tier (0 a 9). Os dois mantêm a proporção que existia na escala antiga
  estagios:10,         // estágios por grande reino (10 x 10 = 100)
- custoQi:43, custoQiCresce:1.3155, custoQiVira:65, custoQiDepois:1.268, // calibrado por simulação: ~45 dias até o estágio 100; depois do estágio 65 cresce mais devagar
- taxaQi:1.2, taxaQiCresce:1.16,
+ custoQi:43, custoQiCresce:1.224776, custoQiVira:65, custoQiDepois:1.180552, // calibrado por simulação: ~45 dias até o estágio 100; depois do estágio 65 cresce mais devagar
+ taxaQi:1.2, taxaQiCresce:1.08,
  ritmoIni:n=>n<1?0:n<10?2+n:15*Math.pow(1.088,Math.min(n,65)-10), // minutos mínimos de cada estágio no começo (sem bônus de Qi): o T0 dura cerca de 1 h, para o guia caber inteiro. Perto do estágio 58 a curva normal passa na frente
  placaH:2, // horas que uma placa fica ativa
  qiMeio:n=>1+.9*Math.max(0,Math.min(1,(n-30)/15,(95-n)/20)), // o miolo da jornada é mais longo: com 4 vidas, sem isto ela fecharia em uns 52 dias
@@ -453,12 +454,12 @@ for(const l of BESTAS)for(const b of l)b[4]=especieDe(b[0]);
 
 // ==== Mundo Imortal (segunda etapa): idle sem fim. Tudo aqui é soma absoluta e pequena, nunca porcentagem sobre o personagem ====
 // u: tamanho de um bônus pequeno de cada atributo, na escala de quem acabou de ascender (ataque ~5e10, defesa ~2e10, vida ~3,5e11, elemental ~1e11)
-const CEU={u:{atk:1e8,def:4e7,hp:8e8,ea:2e8},pod:1e7,equipe:5,locais:10,ruinas:100,
+const CEU={u:{atk:3e5,def:1.2e5,hp:2.4e6,ea:6e5},pod:3e4,equipe:5,locais:10,ruinas:100,
  qi:[.25,.02], /* custo do estágio imortal k, em estágios 100: a + b·k */
  nv:k=>Math.round(24*Math.pow(k,1.5)), /* cristais do nível k para o k+1 */
  fr:t=>1+Math.floor(t/12), /* frutos do ponto de talento t para o t+1 */
  selo:p=>2+p*2, /* selos da promoção p */
- forca:i=>2.5e8*Math.pow(1+i/3,2.35), rende:i=>1.6*Math.pow(1+i*.32,1.12)};
+ forca:i=>7.5e5*Math.pow(1+i/3,2.35), rende:i=>1.6*Math.pow(1+i*.32,1.12)};
 const TAL={D:8,C:10,B:13,A:17,S:22,SS:28,SSS:34};
 // as 4 ordens das companheiras. Cada uma sustenta uma relíquia, que passa ao personagem uma parte bem pequena (k) do poder delas
 const ORDEM=[
@@ -500,4 +501,4 @@ const ILHA={max:8,recarga:7200,l:[
  ['Ninho Abandonado','p_entreposto',44,70,7,'ov','Um ovo foi esquecido aqui, ainda morno.'],['Oficina dos Selos','p_oficina',80,75,5,'selo','O artesão saiu e deixou a porta aberta, com um bilhete: “leve um”.']]};
 
 // o corpo de quem ascende: igual para todos, não importa como a vida mortal terminou. Fica acima do mortal mais forte possível
-const IMORTAL={atk:1e11,def:4e10,hp:8e11,ea:2e11,er:6e9,vel:180,crit:80,critM:3,golpeM:10,en:4e5,rHp:.04,rEn:.04,sorte:35,qi:6.5e7,sobem:4};
+const IMORTAL={atk:3e8,def:1.2e8,hp:2.4e9,ea:6e8,er:2e7,vel:180,crit:80,critM:3,golpeM:10,en:4e5,rHp:.04,rEn:.04,sorte:35,qi:5.5e4,sobem:4};

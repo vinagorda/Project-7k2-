@@ -2,8 +2,10 @@
 const rnd=Math.random, ri=n=>Math.floor(rnd()*n), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pesado=(l,p)=>{let t=l.reduce((a,x)=>a+p(x),0)*rnd();for(const x of l){t-=p(x);if(t<=0)return x}return l[l.length-1]};
 const g=n=>Math.pow(BAL.base,n);
+// força de um inimigo de nível L (0 a 99, com fração)
+const gI=L=>{if(L<9)return g(L);const w=BAL.esc.w,x=Math.min(9,Math.max(0,L<100?L%10:9)),a=Math.floor(x),b=Math.min(9,a+1);return g(L)*w[a]*Math.pow(w[b]/w[a],x-a)};
 const VERSAO=1,/* não mudar: é onde o progresso fica guardado */CHAVE='senda-dos-nove-ceus';
-function novo(){return{v:VERSAO,autoN:1,t:Date.now(),qi:0,n:0,tr:'alma',mx:2,esc:BAL.estagios,recorde:0,hp:100,en:50,ferido:false,
+function novo(){return{v:VERSAO,num:2,autoN:1,t:Date.now(),qi:0,n:0,tr:'alma',mx:2,esc:BAL.estagios,recorde:0,hp:100,en:50,ferido:false,
  ativ:'cultivar',exp:{r:0,l:0,ac:0},vidas:[],alma:0,arv:{},orig:0,
  criado:false,gen:'h',sort:null,girou:false,nome:'',rl:{},rf:{},linh:{id:0,temp:0},fis:{id:0,temp:0},
  visAb:{},visC:{},tut:{v:3,i:0,fl:{},dado:{}},lado:null,ovos:[],pets:[],pet:null,choca:null,semOvo:0,manR:{},nono:false,imortal:false,cav:0,im:0,ceu:false,cr:0,sv:{},fr:[0,0,0,0],selo:0,rui:{max:-1,eq:{}},baz:{d:0,q:{}},jar:{ov:0,oe:0,ca:null,ac:0,d:0,p:{},r:{}},nec:0,ess:0,ilh:{c:8,ac:0},cel:{a:[0,0,0,0],m:[0,0,0,0],d:[0,0,0,0],n:[],v:0},man:{alma0:{lv:1,xp:0},corpo0:{lv:1,xp:0}},mAt:{alma:'alma0',corpo:'corpo0'},
@@ -25,10 +27,10 @@ const duasMaos=p=>['cajado','lanca','martelo'].includes(p), ehArma=p=>['espada',
 // toda peça é forjada com núcleos do elemento escolhido
 const pedeElem=id=>ehPeca(id);
 const itNome=i=>PECAS[i.p][0]+' '+CONJ[i.t]+(i.up?' +'+i.up:'');
-const itMult=i=>g(EST*i.t)*BAL.rarMult[i.r]*(1+.08*(i.up||0));
+const itMult=i=>g(EST*i.t)*BAL.esc.anc*BAL.rarMult[i.r]*(1+.08*(i.up||0));
 function itStats(i){const o={},b=PECAS[i.p][2];for(const k in b)o[k]=k==='vel'?Math.round(b[k]*(1+(i.p==='chakram'?.45*Math.min(i.t,3)+.2*Math.max(0,i.t-3):(ehArma(i.p)?.15:.3)*i.t)+.25*i.r)):k==='crit'||k==='critD'?+(b[k]*(1+.05*i.t)*(1+.25*i.r)).toFixed(1):k==='regen'?+(b[k]*(1+.35*i.r)).toFixed(2):b[k]*itMult(i);
  if(ehArma(i.p))o.ea=(duasMaos(i.p)?BAL.elemArma2:BAL.elemArma1)*itMult(i);else if(i.p==='escudo')o.er=2.4*itMult(i);else if(i.r>=1)o.er=1.6*itMult(i); if(i.r===2)o.crit=(o.crit||0)+2; return o}
-const itNota=i=>{const o=itStats(i),k=g(s.n);return((GOLPE[i.p]||1)-1)*25+((o.atk||0)*6+(o.def||0)*5+(o.hp||0)*.6+(o.ea||0)*4+(o.er||0)*.7)/k+(o.vel||0)*.08+(o.crit||0)*.4+(o.critD||0)*.05};
+const itNota=i=>{const o=itStats(i),k=g(s.n)*BAL.esc.anc;return((GOLPE[i.p]||1)-1)*25+((o.atk||0)*6+(o.def||0)*5+(o.hp||0)*.6+(o.ea||0)*4+(o.er||0)*.7)/k+(o.vel||0)*.08+(o.crit||0)*.4+(o.critD||0)*.05};
 // nv = nível da forja. Sem ele (besta, loja, exploração, estrada), a peça sai sempre Normal
 const chForja=(nv,dom=0)=>{const x=(nv-1)/59,m=([a,b])=>a+(b-a)*clamp(x,0,1);const q=1+calc().rar/100;return{epico:(m(BAL.chEpico)+dom*ESTUDO.domEpico/1e4)*q,raro:(m(BAL.chRaro)+dom*ESTUDO.domRaro/1e4)*q}};
 const temRar=id=>ehPeca(id)||!!PIL[id], sorteiaR=(nv,dom)=>{const c=chForja(nv,dom),x=rnd();return x<c.epico?2:x<c.epico+c.raro?1:0};
@@ -104,7 +106,7 @@ const pilEq=id=>{let n=0;for(let t=0;t<10;t++){const [a,b]=parR(s.perR,id,t);n+=
 let _cheio=false;
 // os status como seriam com todas as pílulas tomadas (as que faltam contam como Normais)
 function calcCheio(){const g=_c;_cheio=true;_c=null;try{return calc()}finally{_cheio=false;_c=g}}
-const pilBase=(id,m=maior())=>PIL[id][1]*Math.pow(PIL[id][2],m*EST), pilSoma=(id,c=calc())=>pilBase(id)*pilEq(id), pilVale=(id,r=0)=>pilBase(id)*BAL.rarMult[r]*calc().ren; // já com o Corpo Renascido, que multiplica as pílulas também
+const pilBase=(id,m=maior())=>PIL[id][1]*Math.pow(PIL[id][2],m*EST)*(PIL[id][2]===BAL.base?BAL.esc.anc:1), pilSoma=(id,c=calc())=>pilBase(id)*pilEq(id), pilVale=(id,r=0)=>pilBase(id)*BAL.rarMult[r]*calc().ren; // já com o Corpo Renascido, que multiplica as pílulas também
 const pilDoTier=t=>Object.keys(PIL).reduce((a,k)=>a+pilN(k,t),0), pilPerdidas=id=>PIL_MAX*maior()-[...Array(maior()).keys()].reduce((a,t)=>a+pilN(id,t),0);
 const favorTotal=()=>Object.values(s.comp).reduce((a,b)=>a+b,0), harmonia=()=>aberto('comp')?Math.floor(favorTotal()/100):0;
 const petMax=p=>BESTA_C.max[p.n||p.e], petTal=p=>(BESTA_C.tal[(p.n||p.e)+':'+p.e]||0)+(p.r||0)*BESTA_C.ref[p.e]+(p.v||0), petMult=p=>p.n===5?BESTA_C.mult5:BAL.petStatus[p.e], petAtivo=()=>s.pets.find(p=>p.id===s.pet)||null, nomePet=p=>BESTAS[9][p.i][0];
@@ -251,7 +253,7 @@ function mandaCacar(k){k=k==null?null:+k;if(k!=null&&(!s.asc[k]||ruiDe(k)>=0))re
 // ---- luta ----
 const mundoEm=L=>{const x=clamp(L/EST-.5,0,9),a=Math.floor(x),b=Math.min(9,a+1);return BAL.mundo[a]*Math.pow(BAL.mundo[b]/BAL.mundo[a],x-a)};
 function besta(t,i,mod={}){const b=BESTAS[t][i],L=EST*t+i*8.5/(NB_T-1),f=(1+BAL.inimigoTier*t)*(mod.f||1)*(mod.nu?1:mod.gd?BAL.mundo[t]:Math.pow(BAL.mundo[t],BAL.mundoBesta));
- return{nome:(mod.pre||'')+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i,max:BAL.inimigoHp*g(L)*f*(mod.hp||1),atk:BAL.inimigoAtk*g(L)*f*(mod.atk||1),def:BAL.inimigoDef*g(L)*f,vel:10+4*t+.06*t*t+i*5/(NB_T-1)}}
+ return{nome:(mod.pre||'')+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i,max:BAL.inimigoHp*gI(L)*f*(mod.hp||1),atk:BAL.inimigoAtk*gI(L)*f*(mod.atk||1),def:BAL.inimigoDef*gI(L)*f,vel:10+4*t+.06*t*t+i*5/(NB_T-1)}}
 // Jornada Perfeita: o que a ascensão cobra. Cada item vai de 0 a 1
 function jornada(){const F=(a,b)=>clamp(a/b,0,1),no=q=>{const l=ARV.filter(n=>n[1]===q);return F(l.reduce((a,n)=>a+(s.arv[n[0]]||0),0),l.reduce((a,n)=>a+n[5],0))},eq=ESPACOS.map(e=>s.eq[e]).filter(Boolean),dm=s.eq.mao1&&duasMaos(s.eq.mao1.p),ne=ESPACOS.length-(dm?1:0),pz=Object.keys(PIL).length*PIL_MAX*10;let pil=0;for(let t=0;t<10;t++)pil+=pilDoTier(t);
  const mn=Object.keys(ASP).filter(a=>a!=='arma').map(a=>s.mAt[a]&&s.man[s.mAt[a]]?s.man[s.mAt[a]].lv:0),mm=Math.max(0,...Object.values(s.mae).map(m=>m.lv)),fj=eq.filter(i=>i.fj&&i.t===9&&i.r>0).length;
@@ -273,7 +275,7 @@ function inimigoDe(o){
  if(o.modo==='guarda'){const [r,l]=[o.r,o.l];{const [t,i,m]=forcaGuarda(r,l);e=besta(t,i,{...m,gd:1})}e.nome=(l===5?'Chefe: ':'Guardião: ')+e.nome}
  if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
  if(o.modo==='duelo')e=rivalDe(o.i);
- if(o.modo==='torre'){const a=s.torre+1;const L=a*1.1,t=Math.min(9,Math.floor(L/EST)),b=BESTAS[t][a%NB_T];const f=Math.max(1.05+L*BAL.torreCresce,BAL.mundoTorre*mundoEm(L));e={nome:'Eco '+a+': '+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i:0,max:BAL.inimigoHp*g(L)*f*BAL.torreHp,atk:BAL.inimigoAtk*g(L)*f,def:BAL.inimigoDef*g(L)*f,vel:11+L*.5}}
+ if(o.modo==='torre'){const a=s.torre+1;const L=a*1.1,t=Math.min(9,Math.floor(L/EST)),b=BESTAS[t][a%NB_T];const f=Math.max(1.05+L*BAL.torreCresce,BAL.mundoTorre*mundoEm(L));e={nome:'Eco '+a+': '+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i:0,max:BAL.inimigoHp*gI(L)*f*BAL.torreHp,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:11+L*.5}}
  return e}
 // com ritmoLuta (ligado pela tela) a resposta do inimigo fica em F.pend até a tela chamar fechaRodada; sem ele (simulação) tudo se resolve na hora
 let ritmoLuta=false;
@@ -589,9 +591,9 @@ function pegaTudo(){for(const [k,e] of diarias())if(e===1)pegaDia(k);pegaDia('fi
 const proxCargo=()=>s.seita&&CARGO[s.seita.c+1];
 // o duelo final: no último degrau não há rivais nem mérito, só a líder. Se ela já ascendeu, quem luta é o eco que ela deixou
 const vsLider=()=>!!s.seita&&s.seita.c===CARGO.length-2, ehLider=()=>!!s.seita&&s.seita.c>=CARGO.length-1;
-function rivalDe(i){if(vsLider()){const L=EST*9+BAL.liderEst,f=(1+BAL.inimigoTier*9)*BAL.liderF*Math.pow(BAL.mundo[9],BAL.mundoDuelo);return{nome:(s.asc[LIDER]?'Eco de ':'')+COMP[LIDER][0],el:[s.seita.el],tipo:COMP[LIDER][1],ico:'@'+LIDER,t:9,i:5,max:BAL.inimigoHp*g(L)*f*1.3,atk:BAL.inimigoAtk*g(L)*f,def:BAL.inimigoDef*g(L)*f,vel:52}}
+function rivalDe(i){if(vsLider()){const L=EST*9+BAL.liderEst,f=(1+BAL.inimigoTier*9)*BAL.liderF*Math.pow(BAL.mundo[9],BAL.mundoDuelo);return{nome:(s.asc[LIDER]?'Eco de ':'')+COMP[LIDER][0],el:[s.seita.el],tipo:COMP[LIDER][1],ico:'@'+LIDER,t:9,i:5,max:BAL.inimigoHp*gI(L)*f*1.3,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:52}}
  /* os rivais são do tier do manual que o cargo seguinte libera: não dá para ganhar um manual acima do seu tier sem ter força para ele */const S=s.seita,R=Math.min(9,S.c+2),L=EST*R+BAL.duelo[i],f=(1+BAL.inimigoTier*R)*BAL.dueloF*Math.pow(BAL.mundo[R],BAL.mundoDuelo),h=Object.keys(ELEM).indexOf(S.el)*5+R*3+i;
- return{nome:DISC[h%DISC.length],el:[S.el],tipo:i===2?'Examinador':CARGO[S.c][0],ico:DISC_ICO[h%DISC_ICO.length],rv:(x=>x<5?'disc':x<6?'diac':x<8?'anci':'vice')(i===2?R:S.c),t:R,i:0,max:BAL.inimigoHp*g(L)*f*1.15,atk:BAL.inimigoAtk*g(L)*f,def:BAL.inimigoDef*g(L)*f,vel:12+4*R+i}}
+ return{nome:DISC[h%DISC.length],el:[S.el],tipo:i===2?'Examinador':CARGO[S.c][0],ico:DISC_ICO[h%DISC_ICO.length],rv:(x=>x<5?'disc':x<6?'diac':x<8?'anci':'vice')(i===2?R:S.c),t:R,i:0,max:BAL.inimigoHp*gI(L)*f*1.15,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:12+4*R+i}}
 const podeDuelo=i=>vsLider()?naSeita()&&i===0:naSeita()&&!!proxCargo()&&s.seita.riv===i&&(i<2||s.seita.tot>=proxCargo()[1]);
 // ---- altar: sacrifica material excedente por bônus pequenos ----
 const custoAltar=n=>Math.round(BAL.altarBase*Math.pow(BAL.altarCresce,n)), valorAltar=t=>Math.pow(BAL.altarTier,t);
@@ -673,12 +675,12 @@ const custoTemp=k=>{const t=grReino(k),x=(grT(k)+1)*(1+.2*grI(k))*(1-.15*(s.arv.
 function tempera(k='f'){const G=GR[k],c=custoTemp(k),i=grI(k);if(grT(k)>=4||maior()<c.t)return false;for(const m of c.ks)if(tem(m,c.t)<c[m])return false;for(const m of c.ks)ganhaMat(m,c.t,-c[m]);
  const o=G.o();o.temp=grT(k)+1;let m=G.verbo+': '+G.g[o.temp-1].toLowerCase()+'.';if(o.temp>=4){s[G.p]=Math.max(s[G.p]||0,i+1);if(grSo(i)){o.temp=0;m=(k==='f'?'Seu físico':'Sua linhagem')+' subiu para o ranque '+ORDEM_RANQ[grI(k)]+'!'}else if(i<6&&aberto('renascer'))m+=' O ranque '+ORDEM_RANQ[i+1]+' já pode ser despertado na Árvore da Alma.'}sujo();avisa(m,'ouro');return true}
 // pontos de alma: vêm do maior Poder do Dao alcançado nesta vida
-const daoMax=()=>Math.max(s.dao||0,calc().poder);
+const daoAlma=(p,n=s.n)=>p*Math.pow(BAL.esc.de/BAL.base,n), daoVe=(p,n=s.n)=>p/Math.pow(BAL.esc.de/BAL.base,n), daoMax=()=>Math.max(s.dao||0,daoAlma(calc().poder)), daoAlvo=X=>{const A=daoMax();return daoVe(A)*Math.pow(X/A,Math.log(BAL.base)/Math.log(BAL.esc.de))}; // a alma mede o Dao na escala antiga (daoAlma): assim os pontos e os recordes das outras vidas não mudaram. daoVe traz de volta para mostrar, e daoAlvo diz com que poder, crescendo de estágio, se chega a um valor
 // a alma só paga pelo caminho novo: o que esta vida passou do maior Poder do Dao de todas as vidas anteriores. Repetir vidas curtas não rende
-const almaBruta=p=>BAL.almaBase*Math.pow(Math.max(0,Math.log(p/BAL.almaDao0)/Math.log(g(EST))),BAL.almaExp), daoRec=()=>Math.max(BAL.almaDao0,...s.vidas.map(v=>v.dao||0));
+const almaBruta=p=>BAL.almaBase*Math.pow(Math.max(0,Math.log(p/BAL.almaDao0)/(EST*Math.log(BAL.esc.de))),BAL.almaExp), daoRec=()=>Math.max(BAL.almaDao0,...s.vidas.map(v=>v.dao||0));
 const almaDe=p=>Math.floor(Math.max(0,almaBruta(p)-almaBruta(daoRec()))*(1+calc().almaP/100)+1e-6), podeRenascer=()=>s.n>=2*EST&&aberto('renascer')&&!s.nono;
 const pontosAlma=()=>podeRenascer()?almaDe(daoMax()):0;
-const daoProx=()=>{const q=pontosAlma()+1,x=(q/(1+calc().almaP/100)+almaBruta(daoRec()))/BAL.almaBase;return BAL.almaDao0*Math.pow(g(EST),Math.pow(x,1/BAL.almaExp))};
+const daoProx=()=>{const q=pontosAlma()+1,x=(q/(1+calc().almaP/100)+almaBruta(daoRec()))/BAL.almaBase;return BAL.almaDao0*Math.pow(Math.pow(BAL.esc.de,EST),Math.pow(x,1/BAL.almaExp))};
 // sorteia as origens uma vez por vida; fica no save para não dar para girar de novo
 const nOrig=()=>SORTEIO_ORIGENS+(s.arv.d1||0), podeGirar=()=>!!(s.arv.d2&&s.sort&&!s.girou);
 function sorteiaOrig(fora=[]){const o=s.sort||(s.sort=[]);while(o.length<nOrig())o.push(pesado(ORIG.map((x,i)=>i).filter(i=>!o.includes(i)&&!fora.includes(i)),i=>ORIG[i][3]));return o}
@@ -722,7 +724,7 @@ function checaConq(){if(s.comp[CODICE]==null&&nBestas()>=totBestas)conhece(CODIC
 // ---- tempo ----
 let atraso=0,qMaes=0;
 let relConq=0;
-function passo(dt){if((relConq+=dt)>5){relConq=0;if(s.cid!=null)s.visC[s.cid]=1;checaConq()}if(s.choca&&(s.choca.r-=dt)<=0)nascePet();const c=calc();if(c.poder>(s.dao||0))s.dao=c.poder;s.st.tempo+=dt;
+function passo(dt){if((relConq+=dt)>5){relConq=0;if(s.cid!=null)s.visC[s.cid]=1;checaConq()}if(s.choca&&(s.choca.r-=dt)<=0)nascePet();const c=calc();{const q=daoAlma(c.poder);if(q>(s.dao||0))s.dao=q}s.st.tempo+=dt;
  s.qi=Math.max(s.qi,Math.min(teto(),s.qi+taxaQi()*dt));if(s.imortal){s.cr+=taxaCr()*dt/60;const I=s.ilh;if(I.c<ILHA.max){I.ac+=dt;while(I.ac>=ILHA.recarga&&I.c<ILHA.max){I.ac-=ILHA.recarga;I.c++;mudou=true}if(I.c>=ILHA.max)I.ac=0}const J=s.jar;if(J.ca!=null){J.ac+=dt/JARDIM.cacaOvo;if(J.ac>=1){const n=Math.floor(J.ac);J.ac-=n;J.ov+=n;mudou=true}}}
  const lutando=F&&!F.fim||!!AU; /* no Auto a vida não volta entre as lutas */if(!lutando){s.hp=Math.min(c.hp,s.hp+c.rHp*dt*(s.ferido?2:1));s.en=Math.min(c.en,s.en+c.rEn*dt);if(s.ferido&&s.hp>=c.hp){s.ferido=false;mudou=true}}
  {const b=Math.min(dt,s.bst||0);ganhaXpMan(manTreino(),taxaMan(false)*(dt+b*(LICAO.mult-1)));if(b){s.bst-=b;if(s.bst<=1e-6){s.bst=0;mudou=true}}}
@@ -797,7 +799,7 @@ function abre(txt){const v=JSON.parse(txt);if(!v||v.v!==VERSAO||typeof v.n!=='nu
   if(s.luta&&s.luta.o&&s.luta.o.modo==='guarda')s.luta=null;s.mapa=2;if(p)avisa('O mapa de Explorar foi refeito: agora cada local é mais forte que o anterior. O que você já tinha força para abrir continua aberto.','ouro')}
  umPorCidade();
  if(s.criado){tecInicial();arrumaMan();for(const a in s.mAt)herda(s.mAt[a])}
- if(!v.livN){s.livr={};s.livN=1} /* as livrarias passaram a vender até o tier do jogador: renova o acervo antigo */ if(s.cid==null){s.cid=cidDoEl(LINH[s.linh.id][1]);s.lojas={};s.livr={}} /* saves de antes das viagens */ if(s.torre>=VOZ_ANDAR&&s.comp[VOZ]==null)s.comp[VOZ]=0;if(s.prova){for(const b in MESTRA)if(s.prova[b]&&s.comp[MESTRA[b]]==null)s.comp[MESTRA[b]]=0;delete s.prova} /* antes era uma artesã só */ s.guard.forEach((x,i)=>{const k=compDaReg(i);if(x>=6&&s.comp[k]==null)s.comp[k]=0}); F=null;AU=null;{const a=v.au;delete s.au;if(a&&a.o&&BESTAS[a.o.t]&&!s.ferido&&s.hp>0&&!s.entre){if(Date.now()-v.t<BAL.autoVolta*1e3)AU=a;else avisa('O Auto parou porque o jogo ficou fechado. Foram '+a.n+(a.n===1?' vitória.':' vitórias.'))}}mudaAtiv('explorar');if(!v.autoN){if(s.ativ&&v.ativ==='cacar')avisa('O Auto mudou: agora ele luta na tela, com o jogo aberto, e a exploração segue junto.','ouro');if(s.arv.c4){const n=ARV.find(x=>x[0]==='c4');let q=0;for(let k=0;k<s.arv.c4;k++)q+=custoNo(n,k);s.alma+=q;s.arv.c4=0;avisa('O talento Respirar em Movimento mudou. Seus '+q+' pontos de alma voltaram.','ouro')}s.autoN=1}delete s.caca;delete s.junto;sujo();if(v.im==null){/* antes do Mundo Imortal existir: quem ascendeu ganha o corpo imortal; quem renasceu depois passa pela Caverna */if(s.nono&&!s.entre){s.nono=false;_c=null;s.cav=SALAO.length;ascendePlayer()}else s.nono=s.imortal=false}{const L=s.luta;s.luta=null;voltaLuta(L)}}
+ if(!v.livN){s.livr={};s.livN=1} /* as livrarias passaram a vender até o tier do jogador: renova o acervo antigo */ if(s.cid==null){s.cid=cidDoEl(LINH[s.linh.id][1]);s.lojas={};s.livr={}} /* saves de antes das viagens */ if(s.torre>=VOZ_ANDAR&&s.comp[VOZ]==null)s.comp[VOZ]=0;if(s.prova){for(const b in MESTRA)if(s.prova[b]&&s.comp[MESTRA[b]]==null)s.comp[MESTRA[b]]=0;delete s.prova} /* antes era uma artesã só */ s.guard.forEach((x,i)=>{const k=compDaReg(i);if(x>=6&&s.comp[k]==null)s.comp[k]=0}); F=null;AU=null;{const a=v.au;delete s.au;if(a&&a.o&&BESTAS[a.o.t]&&!s.ferido&&s.hp>0&&!s.entre){if(Date.now()-v.t<BAL.autoVolta*1e3)AU=a;else avisa('O Auto parou porque o jogo ficou fechado. Foram '+a.n+(a.n===1?' vitória.':' vitórias.'))}}mudaAtiv('explorar');if(!v.autoN){if(s.ativ&&v.ativ==='cacar')avisa('O Auto mudou: agora ele luta na tela, com o jogo aberto, e a exploração segue junto.','ouro');if(s.arv.c4){const n=ARV.find(x=>x[0]==='c4');let q=0;for(let k=0;k<s.arv.c4;k++)q+=custoNo(n,k);s.alma+=q;s.arv.c4=0;avisa('O talento Respirar em Movimento mudou. Seus '+q+' pontos de alma voltaram.','ouro')}s.autoN=1}delete s.caca;delete s.junto;if(!v.num){ /* números menores: tudo é recalculado sozinho, só o Qi guardado e a luta aberta precisam de conversão */s.num=2;if((v.esc||9)===EST)s.qi*=Math.pow(BAL.esc.qi,s.n);s.luta=null;if(s.asc0)for(const k of ['atk','def','hp','ea','dao'])s.asc0[k]*=.003;if(s.criado)setTimeout(()=>avisa('Os números do jogo ficaram menores e mais fáceis de ler. Você e todos os inimigos mudaram juntos: sua força continua a mesma.','ouro'),0)}sujo();if(!v.num)cura();if(v.im==null){/* antes do Mundo Imortal existir: quem ascendeu ganha o corpo imortal; quem renasceu depois passa pela Caverna */if(s.nono&&!s.entre){s.nono=false;_c=null;s.cav=SALAO.length;ascendePlayer()}else s.nono=s.imortal=false}{const L=s.luta;s.luta=null;voltaLuta(L)}}
 // saves antigos tinham manuais de Arma
 function limpaArma(){for(const k in s.man)if(!manDe(k))delete s.man[k];delete s.mAt.arma;const ruim=o=>o&&o.k==='man'&&!manDe(o.id);for(const k in s.lojas)if(s.lojas[k].it.some(ruim))delete s.lojas[k];s.leilao=s.leilao.filter(l=>{if(!ruim(l.o))return true;if(l.meu)s.pedra+=l.lance;return false})}
 // cópias feitas antes de cada reset (guarda as 5 últimas)
