@@ -469,7 +469,7 @@ const ORDEM=[
  {n:'Véu',r:'Anel dos Nove Elementos',p:'anel',el:'yin',st:'ea',k:.02,c:[2,3,7,10,14,23,24],f:'Fruto do Véu',d:'Quem vê o que ninguém vê'}];
 const NST={atk:'Ataque',def:'Defesa',hp:'Vida',ea:'Ataque elemental'};
 // marcos das relíquias: [nome, atributo ('*' = o da relíquia), quantos u por passo, soma que conta, total pedido para chegar ao passo j]
-const MARCO_R=[['Companheiras na ordem','hp',2,'q',j=>j],['Soma dos níveis','atk',1,'nv',j=>50*j],['Soma dos talentos','def',1,'tal',j=>25*j],['Poder somado','*',2,'pod',j=>5e9*j*(j+1)]];
+const MARCO_R=[['Companheiras na ordem','hp',5,'q',j=>IMORTAL.acorda-1+j],['Soma dos níveis','atk',1,'nv',j=>50*j],['Soma dos talentos','def',1,'tal',j=>25*j],['Poder somado','*',2,'pod',j=>1.5e7*j*(j+1)]];
 const RUINA=['Portão Caído','Jardim de Vidro','Biblioteca Afundada','Observatório Partido','Ponte sem Fim','Cemitério de Espadas','Palácio do Sal','Poço das Estrelas','Teatro Mudo','Forja Extinta','Mosteiro Suspenso','Colmeia de Jade','Aqueduto Quebrado','Cidade das Sombras','Trono Vazio','Relógio Parado','Floresta de Pedra','Farol das Nuvens','Labirinto Branco','Arena dos Primeiros','Santuário da Chuva','Mar de Areia','Escada Torta','Cofre dos Sóis','Ninho do Dragão'];
 const LOCAL_R=['Borda leste','Borda oeste','Pátio de fora','Corredor','Jardim seco','Salão menor','Cripta','Torre','Salão do tesouro','Coração da ruína'];
 // Bazar Celestial: [id, nome, preço em cristais, estoque por dia, texto]
@@ -501,4 +501,55 @@ const ILHA={max:8,recarga:7200,l:[
  ['Ninho Abandonado','p_entreposto',44,70,7,'ov','Um ovo foi esquecido aqui, ainda morno.'],['Oficina dos Selos','p_oficina',80,75,5,'selo','O artesão saiu e deixou a porta aberta, com um bilhete: “leve um”.']]};
 
 // o corpo de quem ascende: igual para todos, não importa como a vida mortal terminou. Fica acima do mortal mais forte possível
-const IMORTAL={atk:3e8,def:1.2e8,hp:2.4e9,ea:6e8,er:2e7,vel:180,crit:80,critM:3,golpeM:10,en:4e5,rHp:.04,rEn:.04,sorte:35,qi:5.5e4,sobem:4};
+const IMORTAL={atk:3e8,def:1.2e8,hp:2.4e9,ea:6e8,er:2e7,vel:180,crit:80,critM:3,golpeM:10,en:4e5,rHp:.04,rEn:.04,sorte:35,qi:5.5e4,acorda:8};
+
+// ===== companheiras celestiais (chaves 100 em diante). Com as 25 mortais somam 52, 13 por ordem. A relíquia de uma ordem só desperta com IMORTAL.acorda delas
+// [nome, quem é, ranque, ordem, elemento, onde: {rui: locais conquistados | mana: [ser, quanto] | baz: cristais | im: estágio imortal | ovo: ovos celestes chocados | gua: guardiões do Palácio vencidos}, dom: [tipo, valor], fala ao chegar]
+const CCEU=[
+ ['Jian Yi','Discípula da Porta Quebrada','B',0,'fogo',{rui:10},['nv',4],'“A porta já estava quebrada quando cheguei. A segunda porta também.”'],
+ ['Gui Hua','Dançarina do Osmanto','A',0,'yang',{mana:[1,15]},['for',3],'“A coelha me disse que você sabe esperar. Eu não sei. Vamos?”'],
+ ['Tie Mei','Quebra-lanças','A',0,'metal',{rui:55},['im',4],'“Trouxe onze lanças partidas. Uma é minha. Não pergunte qual.”'],
+ ['Yue Ren','Lâmina de Aluguel','S',0,'yin',{baz:400000},['for',5],'“Você pagou adiantado. Ninguém nunca paga adiantado. Agora fiquei curiosa.”'],
+ ['Bai Ya','Presa Branca','SS',0,'vento',{mana:[2,150]},['alt',1],'“A tigresa me criou. Ela diz que você cheira a gente que volta.”'],
+ ['Zhan Xing','A que Cortou uma Estrela','SSS',0,'raio',{rui:185},['im',6],'“Era uma estrela pequena. Mesmo assim, desculpe pela noite de ontem.”'],
+ ['Qing Feng','A Espada sem Bainha','SS',0,'vento',{gua:4},['for',6],'“A espada escolheu você quando a última porta se abriu. Eu só vim junto.”'],
+ ['Shi Lan','Muralheira aposentada','B',1,'terra',{baz:20000},['cr',5],'“Aposentada quer dizer que agora eu escolho o muro.”'],
+ ['Zhong Er','Sineira da Ponte','B',1,'metal',{rui:25},['vis',2],'“Toquei o sino três vezes. Uma para avisar, uma para receber, uma porque eu gosto.”'],
+ ['Hu Po','Domadora de Âmbar','A',1,'terra',{mana:[2,15]},['caca',20],'“Fique parado. Ele só morde quem se mexe. Brincadeira. Ou não.”'],
+ ['Qiang Wei','Espinheira do Muro Norte','A',1,'madeira',{rui:75},['pre',5],'“Todo mundo elogia a flor. Você foi o primeiro a perguntar do espinho.”'],
+ ['Ling Jia','Escamas do Rio','S',1,'agua',{mana:[3,150]},['cr',10],'“Nadei contra a correnteza para ver quem alimentava a carpa.”'],
+ ['Di Huang','Quem Segura o Chão','SSS',1,'terra',{rui:230},['cr',15],'“Se eu soltar, você vai sentir. Então vamos conversar andando devagar.”'],
+ ['Xuan Gui','A Tartaruga Negra','SS',1,'agua',{gua:2},['cr',12],'“Eu segurava o portão pelo lado de dentro. Pode deixar, agora seguro o seu lado.”'],
+ ['Lu Zhu','Colhedora de Orvalho','A',2,'agua',{rui:40},['mana',1],'“Cada gota demora uma noite. Trouxe um copo cheio. Faça as contas.”'],
+ ['Yun Rou','Tecelã de Nuvens','B',2,'vento',{mana:[0,15]},['rec',15],'“Costurei um caminho até aqui. Não olhe para baixo, a costura é nova.”'],
+ ['Dan Er','Ama dos Ninhos','A',2,'fogo',{ovo:150},['cui',1],'“Tantos ovos e nenhum quebrado? Sente aqui. Quero aprender com você.”'],
+ ['Bing Xin','Médica do Palácio do Sal','S',2,'agua',{rui:95},['nv',6],'“Mostre a língua. Certo. Agora mostre a coragem. Certo também.”'],
+ ['Yue Gui','Loureira da Lua','S',2,'madeira',{mana:[1,150]},['baz',3],'“A lua tem uma árvore só. Eu trouxe uma muda, não conte a ela.”'],
+ ['Jin Lian','Lótus de Ouro','SS',2,'yang',{baz:5000000},['mana',2],'“O preço era para ninguém aceitar. Vou precisar desfazer as malas.”'],
+ ['Sheng Quan','A Nascente Viva','SS',2,'agua',{gua:6},['nv',6],'“Onde você pisou, nasceu água. Faz séculos que isso não acontecia.”'],
+ ['Wen Xiang','Leitora de Fumaça','A',3,'yin',{im:20},['baz',2],'“O incenso desenhou você três vezes. Na terceira, acertou o nariz.”'],
+ ['Mo Yu','Peixe de Tinta','B',3,'agua',{mana:[3,15]},['ess',1],'“Eu era um desenho no fundo do lago. A carpa insistiu para eu sair.”'],
+ ['Xing Luo','Cartógrafa do Céu','S',3,'raio',{rui:120},['rec',20],'“Meu mapa tinha um buraco bem aqui. Era você.”'],
+ ['He Ming','Canto da Garça','SS',3,'vento',{mana:[0,150]},['vis',3],'“Ela passou tantas manhãs falando de você que eu vim conferir.”'],
+ ['Kong Jing','Espelho Vazio','SS',3,'yin',{rui:150},['nv',8],'“Não apareço em espelhos. Você olhou duas vezes. Obrigada.”'],
+ ['Wu Xiang','A Sem Forma','SSS',3,'yang',{gua:8},['im',6],'“Que forma você quer que eu tenha? Brincadeira. Eu já escolhi.”']];
+CCEU.forEach((c,i)=>{ORDEM[c[3]].c.push(100+i)});
+// o que cada dom ajuda. Nenhum dá força direto: eles abrem caminho em outra parte do céu
+const DOM={nv:['Níveis de companheiras custam','−','%'],for:['As ruínas pedem','−','% de poder'],im:['Estágios imortais custam','−','% de Qi'],alt:['Chance de 4 estrelas no altar','+',' ponto'],cr:['As ruínas rendem','+','% de cristais'],vis:['Visitas guardadas nas Ilhas Errantes','+',''],caca:['A caçadora de ovos fica','+','% mais rápida'],pre:['Tudo no Bazar custa','−','%'],mana:['Chance de ovo especial por mana','+',' ponto'],rec:['As visitas voltam','+','% mais rápido'],cui:['Ovos especiais pedem','−',' dia de cuidado'],baz:['Frutos por dia no Bazar','+',' de cada'],ess:['Essência no Templo das Feras','+',' por visita']};
+
+// ===== Palácio Celestial: a ponte partida, depois as construções em ordem, cada uma com 4 guardiões que o próprio jogador enfrenta =====
+// guardião: [nome, título, elemento, regra (número do salão da Caverna), quantas vezes a força de um imortal recém-chegado, fala antes, vulto]
+// a força pede dias de cultivo entre um e outro: o ritmo medido é de uns 0,3 por cento ao dia
+const PALACIO={u:[22.84,12.07,18.83,14.05,13.43,15.26,16.41,14.68,13.76,15.08], // força-base de cada regra, medida em luta contra um imortal recém-chegado
+ ponte:{oferta:100000,im:15,rui:30},premio:{selo:3,fr:15,jade:40},
+ l:[
+ ['Portão do Sul','p_due',50,80,'Quatro reis guardam os quatro ventos. Nenhum deles se lembra de ter deixado alguém passar.',[
+  ['Zhi Guo','Guardião do Leste','madeira',0,1.36,'“A ponte estava quebrada por um motivo. O motivo sou eu.”','diac'],['Guang Mu','Guardião do Oeste','metal',3,1.46,'“Vi você chegar há três semanas. Vejo longe. Vejo você caindo, também.”','anci'],['Zeng Zhang','Guardião do Sul','fogo',1,1.58,'“Tudo o que cresce passa pelo fogo. Vamos ver o que sobra.”','vice'],['Duo Wen','Guardião do Norte','agua',8,1.72,'“Ouvi falar de você. Ouço tudo. Não me impressionei.”','vice']]],
+ ['Salão da Força','p_treino',27,59,'Aqui ninguém pergunta quem você é. Perguntam quanto você aguenta.',[
+  ['Li Shan','O que Carrega Montanhas','terra',8,1.90,'“Segure isto um instante.” Ele estende uma montanha.','diac'],['Kuang Lei','O Trovão que Ri','raio',7,2.08,'“Rio mais alto a cada golpe. Os vizinhos reclamam.”','anci'],['Xue Zhan','A Batalha sem Fim','metal',3,2.28,'“Estou lutando desde antes do começo. Você é a pausa.”','vice'],['Ba Wang','O Tirano Deposto','yang',2,2.50,'“Já sentei no trono lá de cima. Era desconfortável. Isto aqui é melhor.”','vice']]],
+ ['Salão do Mérito','p_mis',73,46,'As paredes são de nomes. Há um espaço em branco do tamanho do seu.',[
+  ['Gong De','O Contador de Méritos','yang',5,2.76,'“Somei tudo o que você fez. Faltou uma coisa. Eu.”','anci'],['Yin Guo','Causa e Efeito','yin',4,3.04,'“Você já perdeu esta luta. Ou já ganhou. Depende de por onde se lê.”','anci'],['Wu Yan','O Juiz Calado','vento',9,3.36,'Ele aponta para você, depois para o chão, e espera.','vice'],['Shan E','A Balança','agua',6,3.70,'“De um lado, você. Do outro, você também. Vamos ver quem pesa mais.”','vice']]],
+ ['Pátio das Provas','p_batedores',30,30,'Cada pedra do pátio já foi alguém que quase conseguiu.',[
+  ['Di Yi','A Primeira Prova','madeira',0,4.10,'“A primeira prova é chegar até mim. Parabéns. Começamos.”','diac'],['Xin Mo','A Prova do Coração','yin',5,4.55,'“Eu tenho a voz de quem você deixou para trás.”','anci'],['Shi Jian','A Prova do Tempo','raio',7,5.05,'“Para mim, você nasceu hoje de manhã.”','vice'],['Zui Hou','A Última Prova','fogo',9,5.60,'“Depois de mim há uma porta. Ninguém nunca me contou o que tem nela.”','vice']]],
+ ['Templo do Firmamento','p_bib',66,14,'O último teto do mundo. Acima dele, só o que ainda não tem nome.',[
+  ['Tian Shu','O Eixo do Céu','raio',4,6.25,'“Tudo gira em volta de mim. Tente não ficar tonto.”','anci'],['Ri Yue','Sol e Lua','yang',2,7.00,'“Metade de mim quer deixar você passar.”','vice'],['Xu Kong','O Vazio Sentado','yin',5,7.80,'O assento está ocupado. Não há ninguém nele.','vice'],['Wu Ji','O sem Limite','vento',6,8.80,'“Finalmente. Eu já estava começando a achar que era o fim.”','vice']]]]};

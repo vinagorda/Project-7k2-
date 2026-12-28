@@ -8,7 +8,7 @@ const VERSAO=1,/* não mudar: é onde o progresso fica guardado */CHAVE='senda-d
 function novo(){return{v:VERSAO,num:2,autoN:1,t:Date.now(),qi:0,n:0,tr:'alma',mx:2,esc:BAL.estagios,recorde:0,hp:100,en:50,ferido:false,
  ativ:'cultivar',exp:{r:0,l:0,ac:0},vidas:[],alma:0,arv:{},orig:0,
  criado:false,gen:'h',sort:null,girou:false,nome:'',rl:{},rf:{},linh:{id:0,temp:0},fis:{id:0,temp:0},
- visAb:{},visC:{},tut:{v:3,i:0,fl:{},dado:{}},lado:null,ovos:[],pets:[],pet:null,choca:null,semOvo:0,manR:{},nono:false,imortal:false,cav:0,im:0,ceu:false,cr:0,sv:{},fr:[0,0,0,0],selo:0,rui:{max:-1,eq:{}},baz:{d:0,q:{}},jar:{ov:0,oe:0,ca:null,ac:0,d:0,p:{},r:{}},nec:0,ess:0,ilh:{c:8,ac:0},cel:{a:[0,0,0,0],m:[0,0,0,0],d:[0,0,0,0],n:[],v:0},man:{alma0:{lv:1,xp:0},corpo0:{lv:1,xp:0}},mAt:{alma:'alma0',corpo:'corpo0'},
+ visAb:{},visC:{},tut:{v:3,i:0,fl:{},dado:{}},lado:null,ovos:[],pets:[],pet:null,choca:null,semOvo:0,manR:{},nono:false,imortal:false,cav:0,im:0,ceu:false,cr:0,sv:{},fr:[0,0,0,0],selo:0,rui:{max:-1,eq:{}},baz:{d:0,q:{}},jar:{ov:0,oe:0,ca:null,ac:0,d:0,p:{},r:{}},nec:0,ess:0,cc:{},ccv:[],pal:{o:0,ab:0,g:0},ilh:{c:8,ac:0},cel:{a:[0,0,0,0],m:[0,0,0,0],d:[0,0,0,0],n:[],v:0},man:{alma0:{lv:1,xp:0},corpo0:{lv:1,xp:0}},mAt:{alma:'alma0',corpo:'corpo0'},
  tec:{0:{t:-1,e:0}},tEq:[0],lic:null,bst:0,
  eq:{},tec3:3,mapa:2,fp:0,lp:0,gr4:1,bolsa:[],dep:[],prox:1,auto:-1,mat:{erva:{0:6},minerio:{0:4},cristal:{0:4}},pil:{},pilR:{},pilV:null,per:{},perR:{},
  pedra:50,jade:0,fam:REG.map(()=>0),guard:REG.map(()=>0),gd:1,venc:{},visto:{},
@@ -154,9 +154,9 @@ function corpoImortal(c){const I=IMORTAL,q=bonusCeu(),p=petCeu(petAtivo());c.ceu
  const F=c.fix={};for(const k of ['atk','def','hp']){F[k]=[['Corpo imortal',I[k]]];if(p)F[k].push(['Pet: '+nomePet(petAtivo()),I[k]*p]);if(q[k])F[k].push(['Mundo Imortal',q[k]]);c[k]=I[k]*(1+p)+q[k]}F.vel=[['Corpo imortal',I.vel]];F.reg=[['Corpo imortal (% da vida)',I.rHp*100]];
  c.bruto={atk:c.atk,def:c.def,hp:c.hp,vel:I.vel};c.vel=I.vel;c.crit=I.crit;c.critM=I.critM;c.golpeM=I.golpeM;c.en=I.en;c.rHp=c.hp*I.rHp;c.rEn=c.en*I.rEn;c.sorte=I.sorte;c.qi=I.qi;c.qiM=1;
  for(const e in ELEM){c.er[e]=I.er;c.nega[e]=c.abs[e]=1;c.ea[e]=I.ea*(1+p)+q.ea;c.fEl[e]=[['Corpo imortal',I.ea]];if(p)c.fEl[e].push(['Pet',I.ea*p]);if(q.ea)c.fEl[e].push(['Mundo Imortal',q.ea])}c.eaMax=c.ea[c.dom||(c.dom=LINH[s.linh.id][1])]}
-// atravessar a Caverna: os ranques se completam, o corpo vira o imortal e as companheiras de maior favor sobem junto
+// atravessar a Caverna: os ranques se completam, o corpo vira o imortal e todas as companheiras que você conhece sobem junto
 function ascendePlayer(){const c=calc();s.asc0={atk:c.atk,def:c.def,hp:c.hp,ea:c.eaMax,dao:c.poder};s.nono=s.imortal=true;s.qi=0;s.im=0;for(const k of ['l','f']){s.arv[GR[k].no]=3;s[GR[k].p]=Math.max(s[GR[k].p]||0,6);GR[k].o().temp=0}
- const l=Object.keys(s.comp).sort((a,b)=>(s.asc[b]||0)-(s.asc[a]||0)||s.comp[b]-s.comp[a]);s.asc0.c=[];for(const k of l){if(svs().length>=IMORTAL.sobem)break;if(!s.asc[k]){s.asc[k]=1;s.asc0.c.push(+k)}}sujo();cura()}
+ s.asc0.c=svs();sujo();cura()}
 // Poder do Dao: junta golpe, defesa e vida num número só, igual para você e para os inimigos
 const poderDe=(atk,def,hp)=>Math.pow(atk,.55)*Math.pow(def,.15)*Math.pow(hp,.3)*5;
 const poderContra=e=>{const c=calc(),n=e.el.length||1,D=c.def+e.el.reduce((a,x)=>a+c.er[x],0)/n;let k=1;
@@ -190,45 +190,62 @@ function rompe(){if(!podeRomper())return false;if(s.nono){sobeIm();return true}i
 function sobe(){const fx=Object.keys(ABRE).filter(k=>!aberto(k));s.qi=Math.max(0,s.qi-custoQi());s.n++;if(aoGolpe)aoGolpe({t:'sobe',grande:menor()===0,nome:REINOS[maior()]});s.st.rompeu++;s.recorde=Math.max(s.recorde,s.n);sujo();cura();if(s.n===ABRE.forja[0]&&s.of.forja.nv<10){s.of.forja.nv=10;s.of.forja.xp=0}/* a Forja abre no T2 já fazendo peças do T2 */if(menor()===0){s.jade+=5+maior()*3;avisa('Novo grande reino: '+REINOS[maior()]+'!','ouro');if(portaoNovo())avisa('O Guardião do Portão espera no fim deste reino. Quase nenhuma alma o vence no primeiro encontro.','ruim');const t=maior()-1,q=pilDoTier(t),z=PIL_MAX*Object.keys(PIL).length;avisa('Seu corpo se fechou para as pílulas T'+t+'. Você tomou '+q+' de '+z+'.',q<z?'ruim':'ouro');const pr=s.vidas.length?Object.keys(PIL).reduce((x,k)=>x+podePil(k,maior()),0):0;if(pr)avisa('Você já tem '+pr+' pílulas T'+maior()+' prontas para tomar na Bolsa.','ouro')}else avisa('Breakthrough: '+nomeReino(s.n),'ouro');for(const k of fx)if(aberto(k))avisa('Nova função: '+ABRE[k][1],'ouro')}
 function cura(){const c=calc();s.hp=c.hp;s.en=c.en;s.ferido=false}
 // ==== Mundo Imortal ====
-const custoIm=(k=s.im)=>custoMortal(NMAX)*(CEU.qi[0]+CEU.qi[1]*k);
+const cp=k=>k>=100?CCEU[k-100]:COMP[k];
+// soma de um dom entre as celestiais que já estão com você
+const dom=q=>{let v=0;for(const k in s.cc){const d=CCEU[k-100][6];if(d[0]===q)v+=d[1]}return v};
+const custoIm=(k=s.im)=>custoMortal(NMAX)*(CEU.qi[0]+CEU.qi[1]*k)*(1-dom('im')/100);
+const custoNv=n=>Math.ceil(CEU.nv(n)*(1-dom('nv')/100)), forcaR=i=>CEU.forca(i)*(1-dom('for')/100), ilhaMax=()=>ILHA.max+dom('vis'), ilhaRec=()=>ILHA.recarga/(1+dom('rec')/100), cuidaMax=()=>Math.max(1,CEL.cuida-dom('cui')), ch4=()=>JARDIM.ch4+dom('alt')/100, cacaSeg=()=>JARDIM.cacaOvo/(1+dom('caca')/100);
+// caminho até uma celestial: [quanto tem, quanto pede, texto]
+function caminhoCC(i){const o=CCEU[i][5];if(o.rui)return[s.rui.max+1,o.rui,'Conquiste '+o.rui+' locais nas Ruínas Antigas'];if(o.mana)return[s.cel.m[o.mana[0]],o.mana[1],temCel(o.mana[0])?'Junte '+o.mana[1]+' de mana com '+CELES[o.mana[0]][0]:'Alguém das Ilhas Errantes a conhece'];if(o.im)return[s.im+1,o.im,'Chegue ao estágio Imortal '+o.im];if(o.gua)return[s.pal.g,o.gua,'Vença '+o.gua+' guardiões do Palácio Celestial'];if(o.ovo)return[s.st.ovosC||0,o.ovo,'Choque '+o.ovo+' ovos celestes'];if(o.baz)return[0,1,'Convite à venda no Bazar Celestial']}
+function chegaCC(i){const k=100+i;if(s.cc[k])return false;s.cc[k]=1;s.ccv.push(k);sujo();avisa(CCEU[i][0]+', '+CCEU[i][1]+', se juntou a você!','ouro');return true}
+function confereCC(){if(!s.nono)return;CCEU.forEach((c,i)=>{if(s.cc[100+i]||c[5].baz)return;const [a,b]=caminhoCC(i);if(a>=b)chegaCC(i)})}
+const precoCC=i=>Math.round(CCEU[i][5].baz*(1-dom('pre')/100));
+function compraCC(i){i=+i;if(!s.nono||!CCEU[i]||!CCEU[i][5].baz||s.cc[100+i]||s.cr<precoCC(i))return false;s.cr-=precoCC(i);return chegaCC(i)}
 function sobeIm(){s.qi=Math.max(0,s.qi-custoQi());s.im++;s.st.rompeu++;if(aoGolpe)aoGolpe({t:'sobe',grande:s.im%10===0,nome:nomeReino(s.n)});sujo();cura();avisa('Breakthrough: '+nomeReino(s.n),'ouro')}
-const ordemDe=k=>ORDEM.findIndex(o=>o.c.includes(+k)), svs=()=>Object.keys(s.asc).filter(k=>s.asc[k]).map(Number);
-const sv=k=>s.sv[k]||(s.sv[k]={n:1,t:0,p:0}), petSv=k=>{const id=(s.sv[k]||{}).pet;return id==null?null:s.pets.find(p=>p.id===id)||null}, svTal=k=>TAL[COMP[k][2]]+sv(k).t+5*sv(k).p+(petSv(k)?petTal(petSv(k)):0), svPod=k=>sv(k).n*svTal(k)*CEU.pod, svMax=k=>50*(sv(k).p+1);
+const ordemDe=k=>ORDEM.findIndex(o=>o.c.includes(+k)), temSv=k=>s.nono&&(+k>=100?!!s.cc[k]:s.comp[k]!=null), svs=()=>s.nono?[...Object.keys(s.comp),...Object.keys(s.cc)].map(Number):[]; // todas as mortais que você conhece sobem com você; as celestiais se juntam no céu
+const sv=k=>s.sv[k]||(s.sv[k]={n:1,t:0,p:0}), petSv=k=>{const id=(s.sv[k]||{}).pet;return id==null?null:s.pets.find(p=>p.id===id)||null}, svTal=k=>TAL[cp(k)[2]]+sv(k).t+5*sv(k).p+(petSv(k)?petTal(petSv(k)):0), svPod=k=>sv(k).n*svTal(k)*CEU.pod, svMax=k=>50*(sv(k).p+1);
 // quantos níveis dá para subir de uma vez, com um limite: [níveis, custo]
-function svSobe(k,m=1){let q=0,c=0;const v=sv(k);while(q<m&&v.n+q<svMax(k)){const x=CEU.nv(v.n+q);if(c+x>s.cr)break;c+=x;q++}return[q,c]}
+function svSobe(k,m=1){let q=0,c=0;const v=sv(k);while(q<m&&v.n+q<svMax(k)){const x=custoNv(v.n+q);if(c+x>s.cr)break;c+=x;q++}return[q,c]}
 function nivelSv(k,m=1){const [q,c]=svSobe(k,m);if(!q)return false;s.cr-=c;sv(k).n+=q;contaJ('nv',q);sujo();return q}
 function talentoSv(k){const o=ordemDe(k),c=CEU.fr(sv(k).t);if(s.fr[o]<c)return false;s.fr[o]-=c;sv(k).t++;contaJ('tal',1);sujo();return true}
-function promoveSv(k){const v=sv(k),c=CEU.selo(v.p);if(v.n<svMax(k)||s.selo<c)return false;s.selo-=c;v.p++;sujo();avisa(COMP[k][0]+' foi promovida: até o nível '+svMax(k)+' e +5 de talento.','ouro');return true}
+function promoveSv(k){const v=sv(k),c=CEU.selo(v.p);if(v.n<svMax(k)||s.selo<c)return false;s.selo-=c;v.p++;sujo();avisa(cp(k)[0]+' foi promovida: até o nível '+svMax(k)+' e +5 de talento.','ouro');return true}
 // relíquia i: o que ela soma e o andamento dos 4 marcos
 function reliquia(i){const O=ORDEM[i],l=svs().filter(k=>ordemDe(k)===i),soma={q:l.length,nv:0,tal:0,pod:0};for(const k of l){soma.nv+=sv(k).n;soma.tal+=svTal(k);soma.pod+=svPod(k)}
- const b={atk:0,def:0,hp:0,ea:0},base=soma.pod*O.k;b[O.st]+=base;const ms=MARCO_R.map(([n,st,u,x,f])=>{let j=0;while(j<1e5&&soma[x]>=f(j+1)&&!(x==='q'&&j>=O.c.length))j++;const e=st==='*'?O.st:st,v=j*u*CEU.u[e];b[e]+=v;return{n,st:e,j,v,tem:soma[x],falta:x==='q'&&j>=O.c.length?null:f(j+1),mais:u*CEU.u[e]}});return{l,soma,b,base,ms}}
+ const on=l.length>=IMORTAL.acorda,b={atk:0,def:0,hp:0,ea:0},base=on?soma.pod*O.k:0;b[O.st]+=base; /* a relíquia dorme até a ordem ter IMORTAL.acorda companheiras */const ms=MARCO_R.map(([n,st,u,x,f])=>{const tj=O.c.length-IMORTAL.acorda+1;let j=0;while(on&&j<1e5&&soma[x]>=f(j+1)&&!(x==='q'&&j>=tj))j++;const e=st==='*'?O.st:st,v=j*u*CEU.u[e];b[e]+=v;return{n,st:e,j,v,tem:soma[x],falta:x==='q'&&j>=tj?null:f(j+1),mais:u*CEU.u[e]}});return{l,soma,b,base,ms,on}}
 function bonusCeu(){const b={atk:0,def:0,hp:0,ea:0};for(let i=0;i<4;i++){const r=reliquia(i).b;for(const k in b)b[k]+=r[k]}const p=petAtivo(),rf=p?(p.r||0)*BESTA_C.u[p.e]+(p.v||0)*BESTA_C.uv:0;for(const k in b)b[k]+=(s.im+rf)*CEU.u[k];return b}
 // ruínas: 'i' é o número do local, de 0 a 999. Quem vence um local fica nele, coletando cristais, até ser chamada de volta
 const nRui=CEU.ruinas*CEU.locais, romano=n=>['I','II','III','IV','V'][n]||n+1, nomeRui=r=>RUINA[r%RUINA.length]+(r>=RUINA.length?' '+romano(Math.floor(r/RUINA.length)):'');
 const ruiDe=k=>{for(const i in s.rui.eq)if(s.rui.eq[i].includes(+k))return +i;return -1}, ruiAberta=i=>i<=s.rui.max+CEU.locais&&i<nRui, ocupada=k=>ruiDe(k)>=0||s.jar.ca===+k, livres=()=>svs().filter(k=>!ocupada(k)).sort((a,b)=>svPod(b)-svPod(a));
-const taxaCr=()=>Object.keys(s.rui.eq).reduce((a,i)=>a+CEU.rende(+i),0); // por minuto
+const taxaCr=()=>Object.keys(s.rui.eq).reduce((a,i)=>a+CEU.rende(+i),0)*(1+dom('cr')/100); // por minuto
 // menor grupo que dá conta: começa pela mais fraca que resolve sozinha e só junta mais gente se precisar
-function equipePara(i){const f=CEU.forca(i),l=livres();for(let n=1;n<=CEU.equipe;n++){if(l.slice(0,n).reduce((a,k)=>a+svPod(k),0)<f)continue;const g=l.slice(0,n);for(let a=n-1;a>=0;a--){const resto=g.reduce((x,k,j)=>x+(j===a?0:svPod(k)),0);const c=l.filter(k=>!g.includes(k)&&resto+svPod(k)>=f).pop();if(c!=null)g[a]=c}return g}return l.slice(0,CEU.equipe)}
-function ocupa(i,g){g=[...new Set(g.map(Number))].slice(0,CEU.equipe);if(!ruiAberta(i)||s.rui.eq[i]||!g.length||g.some(k=>!s.asc[k]||ocupada(k))||g.reduce((a,k)=>a+svPod(k),0)<CEU.forca(i))return false;s.rui.eq[i]=g;const novo=i>s.rui.max;s.rui.max=Math.max(s.rui.max,i);if(novo)avisa(nomeRui(Math.floor(i/CEU.locais))+', '+LOCAL_R[i%CEU.locais]+': conquistado.','ouro');mudou=true;return true}
+function equipePara(i){const f=forcaR(i),l=livres();for(let n=1;n<=CEU.equipe;n++){if(l.slice(0,n).reduce((a,k)=>a+svPod(k),0)<f)continue;const g=l.slice(0,n);for(let a=n-1;a>=0;a--){const resto=g.reduce((x,k,j)=>x+(j===a?0:svPod(k)),0);const c=l.filter(k=>!g.includes(k)&&resto+svPod(k)>=f).pop();if(c!=null)g[a]=c}return g}return l.slice(0,CEU.equipe)}
+function ocupa(i,g){g=[...new Set(g.map(Number))].slice(0,CEU.equipe);if(!ruiAberta(i)||s.rui.eq[i]||!g.length||g.some(k=>!temSv(k)||ocupada(k))||g.reduce((a,k)=>a+svPod(k),0)<forcaR(i))return false;s.rui.eq[i]=g;const novo=i>s.rui.max;s.rui.max=Math.max(s.rui.max,i);if(novo)avisa(nomeRui(Math.floor(i/CEU.locais))+', '+LOCAL_R[i%CEU.locais]+': conquistado.','ouro');mudou=true;return true}
 function chama(i){delete s.rui.eq[i];mudou=true}
 // reparte todo mundo pelos melhores locais já abertos
-function reparte(){s.rui.eq={};for(let i=Math.min(nRui-1,s.rui.max+CEU.locais);i>=0&&livres().length;i--){const g=equipePara(i);if(g.length&&g.reduce((a,k)=>a+svPod(k),0)>=CEU.forca(i))ocupa(i,g)}mudou=true}
-const bazar=()=>{const h=hojeN();if(s.baz.d!==h)s.baz={d:h,q:{}};return s.baz}, estoque=id=>BAZAR.find(b=>b[0]===id)[3]+(id==='inc'||id==='nec'?0:Math.floor((s.rui.max+1)/(id==='selo'?60:20)));
-function compraBaz(id){const B=BAZAR.find(b=>b[0]===id),z=bazar();if((z.q[id]||0)>=estoque(id)||s.cr<B[2])return false;s.cr-=B[2];z.q[id]=(z.q[id]||0)+1;contaJ('baz',1);if(id[0]==='f')s.fr[+id[1]]++;else if(id==='selo')s.selo++;else if(id==='nec')s.nec++;else s.qi=Math.min(custoQi(),s.qi+taxaQi()*7200);mudou=true;return true}
+function reparte(){s.rui.eq={};for(let i=Math.min(nRui-1,s.rui.max+CEU.locais);i>=0&&livres().length;i--){const g=equipePara(i);if(g.length&&g.reduce((a,k)=>a+svPod(k),0)>=forcaR(i))ocupa(i,g)}mudou=true}
+const bazar=()=>{const h=hojeN();if(s.baz.d!==h)s.baz={d:h,q:{}};return s.baz}, estoque=id=>BAZAR.find(b=>b[0]===id)[3]+(id==='inc'||id==='nec'?0:Math.floor((s.rui.max+1)/(id==='selo'?60:20))+(id[0]==='f'?dom('baz'):0)), precoBaz=id=>Math.round(BAZAR.find(b=>b[0]===id)[2]*(1-dom('pre')/100));
+function compraBaz(id){const pr=precoBaz(id),z=bazar();if((z.q[id]||0)>=estoque(id)||s.cr<pr)return false;s.cr-=pr;z.q[id]=(z.q[id]||0)+1;contaJ('baz',1);if(id[0]==='f')s.fr[+id[1]]++;else if(id==='selo')s.selo++;else if(id==='nec')s.nec++;else s.qi=Math.min(custoQi(),s.qi+taxaQi()*7200);mudou=true;return true}
+// ---- Palácio Celestial ----
+// o que a ponte pede: [texto, tem, pede]
+const ponte=()=>{const p=PALACIO.ponte;return[['Desperte uma relíquia',[0,1,2,3].some(i=>reliquia(i).on)?1:0,1],['Chegue ao estágio Imortal '+p.im,s.im+1,p.im],['Conquiste '+p.rui+' locais nas Ruínas Antigas',s.rui.max+1,p.rui],['Ofereça '+num(p.oferta)+' cristais',s.pal.o,p.oferta]]};
+function oferecePonte(q){q=Math.floor(Math.min(q,s.cr,PALACIO.ponte.oferta-s.pal.o));if(!s.nono||s.pal.ab||q<1)return false;s.cr-=q;s.pal.o+=q;mudou=true;return true}
+function abrePonte(){if(!s.nono||s.pal.ab||ponte().some(x=>x[1]<x[2]))return false;s.pal.ab=1;avisa('A ponte se refez pedra por pedra. O Palácio Celestial está aberto!','ouro');return true}
+const guardiao=i=>PALACIO.l[Math.floor(i/4)][5][i%4], NGUA=PALACIO.l.length*4;
+function forcaPal(i){const G=guardiao(i),k=G[3],S=SALAO[k],f=PALACIO.u[k]*1e7*G[4];return{nome:G[0],el:k===6?[calc().dom]:[G[2]],tipo:G[1],ico:'evil-eyes',rv:G[6],t:9,i:0,sl:k,max:3000*f*S.hp,atk:3*f*S.atk,def:5*f*S.def,vel:k===6?calc().vel:170*(S.vel||1)}}
 // ---- Jardim das Bestas ----
 function jardim(){const h=hojeN(),J=s.jar;if(J.d!==h){const l=Object.keys(JARDIM.mis);J.d=h;J.k=[0,1,2].map(j=>l[(h+j*2)%l.length]);J.p={};J.r={}}return J}
 function contaJ(k,n){if(!s.imortal)return;const J=jardim();if(J.k.includes(k)&&!J.r[k])J.p[k]=Math.min(JARDIM.mis[k][1],(J.p[k]||0)+n)}
 const misJ=k=>{const J=jardim();return J.r[k]?2:(J.p[k]||0)>=JARDIM.mis[k][1]?1:0};
 function recebeJ(k){if(misJ(k)!==1)return false;s.jar.r[k]=1;s.jar.ov++;mudou=true;return true}
-function chocaCeu(){if(!s.imortal||s.jar.ov<1)return null;s.jar.ov--;const p={id:s.prox++,i:ri(NB_T),e:rnd()<JARDIM.ch4?4:3};p.n=p.e;s.pets.push(p);if(!petAtivo())s.pet=p.id;s.st.ovosC=(s.st.ovosC||0)+1;sujo();return p}
+function chocaCeu(){if(!s.imortal||s.jar.ov<1)return null;s.jar.ov--;const p={id:s.prox++,i:ri(NB_T),e:rnd()<ch4()?4:3};p.n=p.e;s.pets.push(p);if(!petAtivo())s.pet=p.id;s.st.ovosC=(s.st.ovosC||0)+1;sujo();return p}
 function despertaPet(id){const p=s.pets.find(x=>x.id===+id);if(!p||p.e!==2||!s.imortal)return false;p.e=p.n=3;sujo();avisa(nomePet(p)+' bebeu a energia do céu: 3 estrelas!','ouro');return true}
 // ---- seres celestiais: cada mana dada pode fazer nascer um ovo especial, que pede alguns dias de cuidado antes do altar ----
-const temCel=i=>!!s.imortal&&s.cel.a[i]>=CEL.amiga, chCel=i=>Math.min(CEL.teto,CEL.ovo+CEL.sorte*s.cel.m[i]), visitou=i=>s.cel.d[i]===hojeN();
+const temCel=i=>!!s.imortal&&s.cel.a[i]>=CEL.amiga, chCel=i=>Math.min(CEL.teto,CEL.ovo+CEL.sorte*s.cel.m[i])+dom('mana')/100, visitou=i=>s.cel.d[i]===hojeN();
 // como: 'dia' é a visita de graça, uma por dia; 'nec' gasta um néctar. Devolve 2 se nasceu um ovo, 1 se só deu mana, 0 se não pôde
 function manaCel(i,como){if(!temCel(i))return 0;if(como==='dia'){if(visitou(i))return 0;s.cel.d[i]=hojeN()}else{if(s.nec<1)return 0;s.nec--}
  return maisMana(i)}
 function maisMana(i){s.cel.m[i]++;mudou=true;if(s.cel.n.length<CEL.ninhos&&rnd()<chCel(i)){s.cel.n.push({id:s.prox++,q:i,c:0,d:0});avisa(CELES[i][0]+' deixou um ovo especial aos seus cuidados!','ouro');return 2}return 1}
-function cuidaOvo(id){const o=s.cel.n.find(x=>x.id===+id);if(!o||o.d===hojeN())return false;o.d=hojeN();o.c++;mudou=true;if(o.c>=CEL.cuida){s.cel.n=s.cel.n.filter(x=>x!==o);s.jar.oe++;avisa('O ovo especial está pronto. Leve ao altar!','ouro')}return true}
+function cuidaOvo(id){const o=s.cel.n.find(x=>x.id===+id);if(!o||o.d===hojeN())return false;o.d=hojeN();o.c++;mudou=true;if(o.c>=cuidaMax()){s.cel.n=s.cel.n.filter(x=>x!==o);s.jar.oe++;avisa('O ovo especial está pronto. Leve ao altar!','ouro')}return true}
 function chocaEsp(){if(!s.imortal||s.jar.oe<1)return null;s.jar.oe--;let e=3,x=rnd();for(const [n,c] of CEL.chance){if(x<c){e=n;break}x-=c}const p={id:s.prox++,i:ri(NB_T),e,n:e};s.pets.push(p);if(!petAtivo())s.pet=p.id;sujo();return p}
 function vigorPet(id){const p=s.pets.find(x=>x.id===+id);if(!p||p.e<3||s.ess<BESTA_C.ess(p.v||0))return false;s.ess-=BESTA_C.ess(p.v||0);p.v=(p.v||0)+1;sujo();return true}
 // uma visita às ilhas: devolve {i: ilha, tx: o que aconteceu, ovo, cel, amiga}
@@ -236,7 +253,7 @@ function visitaIlha(){if(!s.imortal||s.ilh.c<1)return null;s.ilh.c--;mudou=true;
  if(typeof q==='number'){r.cel=q;if(s.cel.a[q]<CEL.amiga){s.cel.a[q]++;r.amiga=s.cel.a[q]===CEL.amiga;r.tx=r.amiga?CELES[q][0]+' agora é sua amiga':'Amizade '+s.cel.a[q]+' de '+CEL.amiga}else{r.ovo=maisMana(q)===2;r.tx='+1 de mana'+(r.ovo?' e um ovo especial':'')}return r}
  if(q==='fr'){const o=ri(4),n=1+ri(3);s.fr[o]+=n;r.tx=ORDEM[o].f+' ×'+n}
  if(q==='cr'){const n=Math.round(Math.max(30,taxaCr()*40));s.cr+=n;r.tx=num(n)+' cristais'}
- if(q==='ess'){const n=1+ri(3);s.ess+=n;r.tx='Essência de fera ×'+n}
+ if(q==='ess'){const n=1+ri(3)+dom('ess');s.ess+=n;r.tx='Essência de fera ×'+n}
  if(q==='nec'){s.nec++;r.tx='Néctar das Estrelas'}if(q==='ov'){s.jar.ov++;r.tx='Ovo celeste'}if(q==='selo'){s.selo++;r.tx='Selo de Promoção'}return r}
 const avisosCel=()=>CELES.filter((_,i)=>temCel(i)&&!visitou(i)).length+s.cel.n.filter(o=>o.d!==hojeN()).length;
 const donoPet=id=>{if(s.pet===id)return 'eu';const k=Object.keys(s.sv).find(k=>s.sv[k].pet===id);return k==null?null:+k};
@@ -248,8 +265,8 @@ const ofBesta=p=>s.pets.filter(x=>x!==p&&x.e===p.e&&donoPet(x.id)==null&&(x.n||x
 const petCusto=p=>p.e<2+1?0:p.e<petMax(p)?BESTA_C.sobe[p.e]:BESTA_C.custoRef(p.r||0);
 function ofereceBesta(id){const p=s.pets.find(x=>x.id===+id);if(!p)return false;const c=petCusto(p),l=ofBesta(p);if(!c||l.length<c)return false;const g=new Set(l.slice(0,c));s.pets=s.pets.filter(x=>!g.has(x));if(p.e<petMax(p)){p.e++;avisa(nomePet(p)+' subiu para '+p.e+' estrelas!','ouro')}else{p.r=(p.r||0)+1;avisa(nomePet(p)+' refinada: +'+p.r+'.','ouro')}sujo();return true}
 // tirar um pet pode deixar um grupo fraco demais para o local onde está
-function confereRui(){for(const i in s.rui.eq)if(s.rui.eq[i].reduce((a,k)=>a+svPod(k),0)<CEU.forca(+i))chama(i)}
-function mandaCacar(k){k=k==null?null:+k;if(k!=null&&(!s.asc[k]||ruiDe(k)>=0))return false;s.jar.ca=k;mudou=true;return true}
+function confereRui(){for(const i in s.rui.eq)if(s.rui.eq[i].reduce((a,k)=>a+svPod(k),0)<forcaR(+i))chama(i)}
+function mandaCacar(k){k=k==null?null:+k;if(k!=null&&(!temSv(k)||ruiDe(k)>=0))return false;s.jar.ca=k;mudou=true;return true}
 // ---- luta ----
 const mundoEm=L=>{const x=clamp(L/EST-.5,0,9),a=Math.floor(x),b=Math.min(9,a+1);return BAL.mundo[a]*Math.pow(BAL.mundo[b]/BAL.mundo[a],x-a)};
 function besta(t,i,mod={}){const b=BESTAS[t][i],L=EST*t+i*8.5/(NB_T-1),f=(1+BAL.inimigoTier*t)*(mod.f||1)*(mod.nu?1:mod.gd?BAL.mundo[t]:Math.pow(BAL.mundo[t],BAL.mundoBesta));
@@ -274,7 +291,7 @@ function inimigoDe(o){
  if(o.modo==='besta'||o.modo==='caca'){e=besta(o.t,o.i,o.poss?{f:1.5,pre:'Possuído: '}:{});if(o.matilha){e.max*=.85;e.atk*=.55;e.qtd=3}}
  if(o.modo==='guarda'){const [r,l]=[o.r,o.l];{const [t,i,m]=forcaGuarda(r,l);e=besta(t,i,{...m,gd:1})}e.nome=(l===5?'Chefe: ':'Guardião: ')+e.nome}
  if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
- if(o.modo==='duelo')e=rivalDe(o.i);
+ if(o.modo==='duelo')e=rivalDe(o.i);if(o.modo==='pal')e=forcaPal(o.i);
  if(o.modo==='torre'){const a=s.torre+1;const L=a*1.1,t=Math.min(9,Math.floor(L/EST)),b=BESTAS[t][a%NB_T];const f=Math.max(1.05+L*BAL.torreCresce,BAL.mundoTorre*mundoEm(L));e={nome:'Eco '+a+': '+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i:0,max:BAL.inimigoHp*gI(L)*f*BAL.torreHp,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:11+L*.5}}
  return e}
 // com ritmoLuta (ligado pela tela) a resposta do inimigo fica em F.pend até a tela chamar fechaRodada; sem ele (simulação) tudo se resolve na hora
@@ -284,7 +301,7 @@ function iniciaLuta(o){const c=calc();if(o.modo!=='caca')AU=null;if(s.ferido&&o.
  let e=inimigoDe(o);
  e.hp=e.max;if(e.t!=null&&(o.modo==='besta'||o.modo==='caca'))s.visto[o.t+'-'+o.i]=1;
  const es=o.matilha&&(o.modo==='besta'||o.modo==='caca')?[1,2,3].map(k=>({...e,nome:e.nome+' '+k})):[e];e=es[0];
- F={o,e,es,xm:0,foco:0,av:ataquesDe(e.vel),turno:1,carga:0,cd:{},escudo:0,def:false,log:[],fim:null,chefe:o.modo==='trib'||o.modo==='guarda'||o.modo==='torre'};
+ F={o,e,es,xm:0,foco:0,av:ataquesDe(e.vel),turno:1,carga:0,cd:{},escudo:0,def:false,log:[],fim:null,chefe:o.modo==='trib'||o.modo==='guarda'||o.modo==='torre'||o.modo==='pal'};
  fxe({t:'entra',nome:e.nome,el:e.el[0],chefe:o.modo!=='besta'&&o.modo!=='torre'});
  if(e.vel>c.vel){diz(e.nome+' é mais rápido e ataca primeiro.');if(ritmoLuta)F.pend='ini';else faseInimiga()}else diz('Você é mais rápido e começa.');
  mudou=true;return true}
@@ -427,6 +444,7 @@ function fimLuta(r){const o=F.o,c=calc();fxe({t:'fim',r,chefe:F.chefe});F.fim=r;
   if(o.modo==='trib'){if(s.n<NMAX)sobe();else if((s.cav=(s.cav||0)+1)<SALAO.length){s.jade+=10;F.saque=['❖ 10','Salão '+s.cav+' de '+SALAO.length+' vencido'];avisa('Caverna Entre os Mundos: salão '+s.cav+' vencido. '+TRIB[s.cav][0]+' é o próximo.','ouro')}else{ascendePlayer();sujo();F.saque=['O Nono Céu se abriu'];avisa('Você atravessou a Caverna Entre os Mundos e ascendeu! O Mundo Imortal espera por você.','ouro')}}
   if(o.modo==='duelo'&&s.seita){const S=s.seita;if(vsLider()){S.c++;S.riv=0;F.saque=['Novo cargo: '+fem(CARGO[S.c][0]),'Manuais da seita sem custo'];avisa('Você agora lidera: '+SEITA[S.el][0]+'!','ouro');
    if(s.comp[LIDER]==null){conhece(LIDER);s.comp[LIDER]=100;F.comp=LIDER;F.saque.push((aberto('comp')?'Nova companheira: ':'Você conheceu ')+COMP[LIDER][0]+', com 100 de favor')}}else if(o.i<2){const q=BAL.dueloMerito*(S.c+1);S.riv=o.i+1;daMerito(q);F.saque=['+'+q+' de mérito']}else{S.c++;S.riv=0;F.saque=['Novo cargo: '+fem(CARGO[S.c][0]),'Manuais até T'+tierCargo()];avisa(fem('Promovido')+' a '+fem(CARGO[S.c][0])+'!','ouro')}}
+  if(o.modo==='pal'&&o.i===s.pal.g){const p=PALACIO.premio,m=1+Math.floor(o.i/4);s.pal.g++;s.selo+=p.selo*m;for(let k=0;k<4;k++)s.fr[k]+=p.fr*m;s.jade+=p.jade;F.saque=['❖ '+p.jade,p.selo*m+' selos',p.fr*m+' frutos de cada ordem'];avisa(F.e.nome+' abriu passagem.','ouro');if(s.pal.g%4===0)avisa(PALACIO.l[o.i>>2][0]+' é seu!'+(s.pal.g<NGUA?' O caminho até '+PALACIO.l[(o.i>>2)+1][0]+' se abriu.':''),'ouro');confereCC()}
   if(o.modo==='torre'){s.torre++;const p=Math.round(20*Math.pow(1.12,s.torre));s.pedra+=p;F.saque=['◆ '+num(p)];if(s.torre%5===0){s.jade+=3;F.saque.push('❖ 3')}
    if(s.torre%10===0&&s.torre<VOZ_ANDAR){F.voz=VOZ_FALA[s.torre/10-1]}if(s.torre>=VOZ_ANDAR&&conhece(VOZ)){F.comp=VOZ;F.saque.push((aberto('comp')?'Nova companheira: ':'Você conheceu ')+COMP[VOZ][0])}}
  }
@@ -724,8 +742,8 @@ function checaConq(){if(s.comp[CODICE]==null&&nBestas()>=totBestas)conhece(CODIC
 // ---- tempo ----
 let atraso=0,qMaes=0;
 let relConq=0;
-function passo(dt){if((relConq+=dt)>5){relConq=0;if(s.cid!=null)s.visC[s.cid]=1;checaConq()}if(s.choca&&(s.choca.r-=dt)<=0)nascePet();const c=calc();{const q=daoAlma(c.poder);if(q>(s.dao||0))s.dao=q}s.st.tempo+=dt;
- s.qi=Math.max(s.qi,Math.min(teto(),s.qi+taxaQi()*dt));if(s.imortal){s.cr+=taxaCr()*dt/60;const I=s.ilh;if(I.c<ILHA.max){I.ac+=dt;while(I.ac>=ILHA.recarga&&I.c<ILHA.max){I.ac-=ILHA.recarga;I.c++;mudou=true}if(I.c>=ILHA.max)I.ac=0}const J=s.jar;if(J.ca!=null){J.ac+=dt/JARDIM.cacaOvo;if(J.ac>=1){const n=Math.floor(J.ac);J.ac-=n;J.ov+=n;mudou=true}}}
+function passo(dt){if((relConq+=dt)>5){relConq=0;confereCC();if(s.cid!=null)s.visC[s.cid]=1;checaConq()}if(s.choca&&(s.choca.r-=dt)<=0)nascePet();const c=calc();{const q=daoAlma(c.poder);if(q>(s.dao||0))s.dao=q}s.st.tempo+=dt;
+ s.qi=Math.max(s.qi,Math.min(teto(),s.qi+taxaQi()*dt));if(s.imortal){s.cr+=taxaCr()*dt/60;const I=s.ilh;const im=ilhaMax(),ir=ilhaRec();if(I.c<im){I.ac+=dt;while(I.ac>=ir&&I.c<im){I.ac-=ir;I.c++;mudou=true}if(I.c>=im)I.ac=0}const J=s.jar;if(J.ca!=null){J.ac+=dt/cacaSeg();if(J.ac>=1){const n=Math.floor(J.ac);J.ac-=n;J.ov+=n;mudou=true}}}
  const lutando=F&&!F.fim||!!AU; /* no Auto a vida não volta entre as lutas */if(!lutando){s.hp=Math.min(c.hp,s.hp+c.rHp*dt*(s.ferido?2:1));s.en=Math.min(c.en,s.en+c.rEn*dt);if(s.ferido&&s.hp>=c.hp){s.ferido=false;mudou=true}}
  {const b=Math.min(dt,s.bst||0);ganhaXpMan(manTreino(),taxaMan(false)*(dt+b*(LICAO.mult-1)));if(b){s.bst-=b;if(s.bst<=1e-6){s.bst=0;mudou=true}}}
  for(const p of s.placas)p.r-=dt;if(s.placas.some(p=>p.r<=0)){s.placas=s.placas.filter(p=>p.r>0);sujo()}
@@ -807,7 +825,7 @@ const copias=()=>{try{return JSON.parse(localStorage.getItem(CHAVE+'-copias'))||
 function reseta(){if(s.criado){guardaLuta();const l=copias();l.unshift({t:Date.now(),n:s.n,nome:s.nome,v:s.vidas.length+1,d:JSON.stringify(s)});try{localStorage.setItem(CHAVE+'-copias',JSON.stringify(l.slice(0,5)))}catch(e){return false}}s=novo();F=null;AU=null;sujo();passo(.01);salva();return true}
 function recupera(i){const c=copias()[i];if(!c)return false;abre(c.d);s.t=Date.now();salva();return true}
 // atalhos do painel de testes
-const TESTE={caverna(){s.n=s.recorde=NMAX;s.cav=0;sujo();s.qi=custoQi();cura()},ceu(){s.n=s.recorde=NMAX;s.cav=10;sujo();ascendePlayer()},cristal(){s.cr+=5000},ovoc(){s.jar.ov+=5},cel(){s.jar.oe++;s.nec+=5},ilha(){s.ilh.c=ILHA.max},artesa(){for(const b in OFICIO)s.of[b].nv=Math.max(s.of[b].nv,PROVA.nv);for(const b of ['alq','form'])ganhaPil(PROVA[b][0],PROVA.t,PROVA[b][1]);const it=criaItem('espada',PROVA.t);it.r=Math.max(it.r,PROVA.rar);it.fj=1;s.bolsa.push(it);sujo()},estrada(){if(s.via)encontro()},codice(){BESTAS.forEach((l,t)=>l.forEach((_,i)=>s.visto[t+'-'+i]=1));checaConq();sujo()},torre(){const a=s.torre;s.torre=Math.floor(a/10)*10+9},cargo(){if(s.seita){s.seita.c=Math.min(CARGO.length-2,s.seita.c+1);s.seita.riv=0}},favor(){for(const k in s.comp)s.comp[k]=100;sujo();checaConq()},qi(){s.qi=teto()},reino(){s.n=Math.min(NMAX,(maior()+1)*EST);s.qi=0;s.recorde=Math.max(s.recorde,s.n);sujo();cura();checaConq()},alma(){s.alma+=50},cura(){cura()},viagem(){if(s.via)chega()},merito(){if(s.seita){daMerito(500);s.seita.mis.forEach((m,i)=>{if(m.on&&m.k!=='entrega')m.p=m.q})}},
+const TESTE={caverna(){s.n=s.recorde=NMAX;s.cav=0;sujo();s.qi=custoQi();cura()},ceu(){s.n=s.recorde=NMAX;s.cav=10;sujo();ascendePlayer()},cristal(){s.cr+=5000},ovoc(){s.jar.ov+=5},cel(){s.jar.oe++;s.nec+=5},ilha(){s.ilh.c=ilhaMax()},ponte(){s.pal.ab=1},gua(){if(s.pal.g<NGUA){s.pal.ab=1;s.pal.g++;confereCC()}},ccel(){const i=CCEU.findIndex((c,i)=>!s.cc[100+i]);if(i>=0)chegaCC(i)},artesa(){for(const b in OFICIO)s.of[b].nv=Math.max(s.of[b].nv,PROVA.nv);for(const b of ['alq','form'])ganhaPil(PROVA[b][0],PROVA.t,PROVA[b][1]);const it=criaItem('espada',PROVA.t);it.r=Math.max(it.r,PROVA.rar);it.fj=1;s.bolsa.push(it);sujo()},estrada(){if(s.via)encontro()},codice(){BESTAS.forEach((l,t)=>l.forEach((_,i)=>s.visto[t+'-'+i]=1));checaConq();sujo()},torre(){const a=s.torre;s.torre=Math.floor(a/10)*10+9},cargo(){if(s.seita){s.seita.c=Math.min(CARGO.length-2,s.seita.c+1);s.seita.riv=0}},favor(){for(const k in s.comp)s.comp[k]=100;sujo();checaConq()},qi(){s.qi=teto()},reino(){s.n=Math.min(NMAX,(maior()+1)*EST);s.qi=0;s.recorde=Math.max(s.recorde,s.n);sujo();cura();checaConq()},alma(){s.alma+=50},cura(){cura()},viagem(){if(s.via)chega()},merito(){if(s.seita){daMerito(500);s.seita.mis.forEach((m,i)=>{if(m.on&&m.k!=='entrega')m.p=m.q})}},
  mats(){for(let t=0;t<=Math.min(9,maior()+1);t++)for(const k in MATS)if(k!=='nucleo'&&k!=='po')ganhaMat(k,t,50);s.pedra+=Math.round(pedrasPor(maior())*500);s.jade+=20}};
 function carrega(){try{const v=localStorage.getItem(CHAVE);if(v)abre(v)}catch(e){}const d=(Date.now()-s.t)/1000;s.t=Date.now();if(!s.leilao.length)passo(.01);return d>30?avanca(d):null}
 const num=v=>{v=+v||0;const a=Math.abs(v);if(a<1000)return(a<10&&v%1?v.toFixed(1):Math.round(v).toString()).replace('.',',');const u=['','K','M','B','T','Qa','Qi','Sx'];const e=Math.min(u.length-1,Math.floor(Math.log10(a)/3));return(v/10**(3*e)).toFixed(2).replace('.',',')+' '+u[e]};

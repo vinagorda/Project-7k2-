@@ -2,6 +2,8 @@
 // companheira: cabelo, penteado, enfeite, pele. A roupa usa a cor do elemento
 const RETRATO=[['#2f3b2c',0,'flor'],['#4a3029',1,'argola'],['#8a6a3c',2,'conta'],['#1f3350',3,'fita'],['#5a1f22',1,'fita'],['#c9d6e6',0,'conta'],['#2b2942',2,'argola'],['#17141f',3,'lua'],
 ['#1d2b45',2,'conta'],['#3c4a2a',3,'flor'],['#6b3d22',2,'flor'],['#54392a',1,'fita'],['#241d38',0,'lua'],['#7a2b1e',3,'argola'],['#7d9a99',1,'fita'],['#3a3350',3,'conta'],['#6e7486',0,'argola'],['#ece4d2',0,'coroa'],['#a9cfd0',3,'lua'],['#a4532c',1,'oculos'],['#2f5a4a',3,'flor'],['#4a4680',2,'argola'],['#2c2430',1,'lentes'],['#5b4630',3,'palha'],['#c4622d',0,'raposa']];
+// celestiais: desenho provisório até as pinturas chegarem
+[['#7a2b1e',1,'fita'],['#e8d48a',3,'flor'],['#8c94a8',2,'argola'],['#1d1a2c',0,'lua'],['#eef2f6',1,'fita'],['#f0d060',2,'coroa'],['#bfe8df',1,'fita'],['#6b4a32',2,'argola'],['#4a4a5a',3,'conta'],['#c47a2a',1,'raposa'],['#2f5a34',0,'flor'],['#2a5f8a',3,'conta'],['#5a3d28',0,'coroa'],['#1c2b3a',2,'conta'],['#9fd4ee',3,'flor'],['#dfe6f2',0,'fita'],['#b8472a',2,'conta'],['#d8eaf5',1,'lentes'],['#3f7a4c',3,'lua'],['#f5d98a',0,'coroa'],['#6fc4d8',1,'flor'],['#3a2f4e',1,'conta'],['#16202c',3,'fita'],['#3f3a7a',2,'lentes'],['#f4f6fa',0,'coroa'],['#a8a4b8',3,'lua'],['#fff2cc',2,'coroa']].forEach((x,i)=>RETRATO[100+i]=x);
 let nRet=0;
 const RET_PINT=Object.fromEntries([...Array(25).keys()].map(k=>[k,'c'+k])); // companheiras que já têm pintura
 function retrato(k,cor,vista=true){if(vista&&RET_PINT[k])return `<img class="ret" src="img/${RET_PINT[k]}.webp" alt="" width="400" height="440" loading="lazy">`;const [cab,pen,enf]=RETRATO[k],n='rt'+(nRet++),som='#0006';
