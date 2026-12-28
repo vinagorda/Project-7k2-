@@ -123,6 +123,8 @@ const POS=[[52,88],[30,73],[66,60],[34,45],[68,31],[42,15]];
 // explorar: cada local tem um guardião. Vencer libera o saque ali e abre a luta do próximo
 const ESTILO={espada:'Equilíbrio: um pouco de tudo',machado:'Golpe pesado e muito dano crítico, pouca velocidade',leque:'A maior chance de crítico, com boa velocidade',chakram:'Golpe leve e muita velocidade, para atacar 2 ou 3 vezes',cajado:'Duas mãos: golpe pesado, equilibrado e com vida extra',lanca:'Duas mãos: golpe pesado, mais rápida e com mais chance de crítico',martelo:'Duas mãos: o golpe mais forte e o maior dano crítico, mas lento',escudo:'Defesa, vida e resistência ao elemento'};
 const GOLPE={espada:1.23,machado:1.48,leque:1.19,chakram:.7,cajado:1.46,lanca:1.33,martelo:1.61}; // multiplica todo o ataque; com duas armas vale a média. Calibrado para os conjuntos do mesmo tier ficarem a uns 5% um do outro em poder
+// qual besta guarda cada um dos 48 locais. Numa região os 6 elementos são todos diferentes, nunca há dois iguais seguidos, e o chefe tem o elemento da região. A força não vem daqui: vem de indGuarda
+const GUARDA_B=[0,10,20,27,35,0,10,18,27,35,1,10,18,26,35,0,9,19,26,35,0,9,26,29,1,10,18,27,35,4,9,17,30,32,2,6,18,26,35,0,8,21,26,34,1,12,22,32];
 BAL.daoVel=.55;BAL.maxAtaques=3; // com o dobro da velocidade do inimigo você ataca 2x por rodada; com o triplo, 3x (limite)
 BAL.guardiao=1.1; BAL.guardiaoPrimeiro=.8; BAL.guardiaoChefe=1.4; BAL.guardaHp=3.5; BAL.chefeHp=4; BAL.torreHp=3; BAL.torreCresce=.06;
 // força do mundo por tier: acompanha quem chega ali pela primeira vez (T0-T4 na 1ª vida, T5-T6 na 2ª, T7-T8 na 3ª, T9 na 4ª). A tribulação não usa: tem a força própria dela

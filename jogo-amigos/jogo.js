@@ -331,7 +331,7 @@ function poeSalao(e,k){const S=SALAO[k],c=calc();poeTrib(e,k);e.sl=k;e.max*=S.hp
 function inimigoDe(o){
  let e;
  if(o.modo==='besta'||o.modo==='caca'){e=besta(o.t,o.i,o.poss?{f:1.5,pre:'Possuído: '}:{});if(o.matilha){e.max*=.85;e.atk*=.55;e.qtd=3}}
- if(o.modo==='guarda'){const [r,l]=[o.r,o.l];{const [t,i,m]=forcaGuarda(r,l);e=besta(t,i,{...m,gd:1})}e.nome=(l===5?'Chefe: ':'Guardião: ')+e.nome}
+ if(o.modo==='guarda'){const [r,l]=[o.r,o.l];{const [t,i,m]=forcaGuarda(r,l);e=besta(t,i,{...m,gd:1});const j=GUARDA_B[r*6+l],b=BESTAS[t][j];Object.assign(e,{nome:b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],i:j})}e.nome=(l===5?'Chefe: ':'Guardião: ')+e.nome}
  if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
  if(o.modo==='duelo')e=rivalDe(o.i);if(o.modo==='pal')e=forcaPal(o.i);
  if(o.modo==='torre'){const a=s.torre+1;const L=a*1.1,t=Math.min(9,Math.floor(L/EST)),b=BESTAS[t][a%NB_T];const f=Math.max(1.05+L*BAL.torreCresce,BAL.mundoTorre*mundoEm(L));e={nome:'Eco '+a+': '+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i:0,max:BAL.inimigoHp*gI(L)*f*BAL.torreHp,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:11+L*.5}}
