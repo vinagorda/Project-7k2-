@@ -482,6 +482,10 @@ const BESTA_C={tal:{'2:2':4,'3:3':8,'3:4':20,'4:4':26,'4:5':55,'5:5':80},ref:[0,
 const JARDIM={ch4:.01,cacaOvo:43200,ovosNpc:3,
  mis:{nv:['Suba 5 níveis de companheiras',5],baz:['Compre 3 itens no Bazar Celestial',3],pac:['Faça 10 pactos no Mundo Exterior',10],ilh:['Visite 2 vezes as Ilhas Errantes',2],tal:['Melhore 1 talento',1]},npc:['Qing He','Guardiã do Jardim','Ovo não tem pressa, você também não. Mas se puder ajudar hoje, eu separo três para você.']};
 
+// Diárias do céu: uma de cada canto, para todas as seções andarem juntas. [nome, quanto pede, jade, ícone, aba]
+const DIA_CEU={pres:['Presente do dia',1,10,'star-swirl',''],fala:['Converse com uma companheira',1,5,'conversation','t:sv'],nv:['Suba 5 níveis de companheiras',5,5,'laurels-trophy','t:sv'],mtz:['Suba 1 trigrama na Matriz Celeste',1,5,'triple-yin','t:mtz'],pac:['Faça 10 pactos no Mundo Exterior',10,5,'crossed-swords','t:ext'],ilh:['Visite uma Ilha Errante',1,5,'compass','t:ilh'],jar:['Receba 1 missão do Jardim',1,5,'lotus','t:jar']};
+// jade no Bazar: [id, nome, jade, por dia, texto]
+const JADE_CEU=[['ilha','Barco das Nuvens',10,3,'Mais uma visita às Ilhas Errantes, na hora'],['ext','Estandarte de Chamada',15,2,'Enche as cargas de pactos e de tropas do Mundo Exterior'],['est','Segunda Bancada',25,1,'Renova o estoque de hoje do Bazar']], DIA_FIM=20;
 // os quatro seres celestiais: bestas que tomaram forma humana. [nome, o que é, pintura provisória, cor, falas]
 const CELES=[
  ['He Yun','A Garça das Nuvens','garca','#9fe8ff',['“Fiquei parada tanto tempo que as nuvens me confundiram com uma delas.”','“Você caminha como quem ainda conta os passos. Aqui em cima não precisa.”','“O vento perguntou por você. Eu disse que viria.”']],
