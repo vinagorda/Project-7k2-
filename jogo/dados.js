@@ -259,6 +259,19 @@ const RECEITA={alq:[
  B('guarda','Placa da Muralha','star-altar','#6cb0ff',{nucleo:2,seda:2,jade:2,p3:2},'+defesa e vida'),
  B('assalto','Placa do Assalto','sword-array','#ff8455',{nucleo:2,tinta:2,rubi:2,p8:2},'+ataque'),
  B('fortuna','Placa da Fortuna','heptagram','#ffc65c',{nucleo:2,seda:2,prata:2,p2:2},'+saque e Fortuna')]};
+// Caverna Entre os Mundos: os 10 salões da ascensão, na ordem de TRIB. Os números são calibrados para os 10 terem a mesma dificuldade
+// [hp, atk, def, vel] multiplicam a ascensão de antes; v é a força da regra; r explica a regra; d é a dica
+const SALAO=[
+ {hp:0.6,atk:0.6,def:0.6,vel:1.5,v:0,r:'É muito veloz: tira os seus golpes extras.',d:'Velocidade alta ajuda.'},
+ {hp:0.976,atk:0.976,def:0.976,v:.015,r:'Cada golpe acende uma brasa, que queima a vida por rodada e acumula até 5.',d:'Defender apaga todas.'},
+ {hp:0.684,atk:0.684,def:0.684,v:0,r:'Carrega um golpe forte uma rodada sim, outra não.',d:'Defenda quando ele carregar.'},
+ {hp:0.88,atk:0.88,def:0.88,v:.02,r:'Recupera vida sempre que acerta você sem defesa.',d:'Bata forte e termine rápido.'},
+ {hp:0.84,atk:0.84,def:0.84,v:0,r:'Troca de elemento a cada rodada, e a sua vantagem muda junto.',d:'Olhe o elemento antes de gastar o Impulso.'},
+ {hp:0.888,atk:0.888,def:0.888,v:.12,r:'Engole parte da sua energia a cada rodada.',d:'Use a técnica cedo. Focar devolve energia.'},
+ {hp:0.648,atk:0.648,def:0.648,v:0,r:'É você: mesma velocidade, mesmo elemento.',d:'Não há vantagem nem golpe extra. Vença na escolha.'},
+ {hp:0.808,atk:0.808,def:0.808,v:.05,r:'O ataque cresce a cada rodada.',d:'Quanto mais demorar, pior fica.'},
+ {hp:0.92,atk:0.92,def:1.83,v:0,r:'Tem uma defesa enorme.',d:'O Impulso quebra a defesa por 2 turnos.'},
+ {hp:0.824,atk:0.824,def:0.824,v:.25,r:'Na metade da vida, abre o céu: recupera um pouco e bate mais forte.',d:'Guarde o Impulso para esse momento.'}];
 // pílulas: 10 de cada por tier, só do tier atual, valem até renascer. [atributo, valor de uma Normal no T0, crescimento por estágio (só conta de reino em reino), texto]
 // o valor é o mesmo em todos os estágios de um grande reino, e as de tiers passados passam a valer como as do reino atual. Raro e Épico usam BAL.rarMult
 const PIL_G=BAL.base,PIL={corpo:['hp',10,PIL_G,'de vida bruta'],furia:['def',.65,PIL_G,'de defesa bruta'],forca:['atk',1,PIL_G,'de ataque bruto'],saber:['er',.65,PIL_G,'de defesa elemental'],elem:['ea',.65,PIL_G,'de ataque elemental'],cura:['reg',.1,PIL_G,'de vida por segundo'],qi:['en',1.5,1.07,'de energia']},PIL_MAX=10;
@@ -437,3 +450,54 @@ const ESP_NOME={};
 const especieDe=n=>n in ESP_NOME?ESP_NOME[n]:ESP_NOME[n]=Object.keys(ESPECIE).find(k=>ESPECIE[k].test(n))||null;
 // b[4] = pintura da espécie de cada besta
 for(const l of BESTAS)for(const b of l)b[4]=especieDe(b[0]);
+
+// ==== Mundo Imortal (segunda etapa): idle sem fim. Tudo aqui é soma absoluta e pequena, nunca porcentagem sobre o personagem ====
+// u: tamanho de um bônus pequeno de cada atributo, na escala de quem acabou de ascender (ataque ~5e10, defesa ~2e10, vida ~3,5e11, elemental ~1e11)
+const CEU={u:{atk:1e8,def:4e7,hp:8e8,ea:2e8},pod:1e7,equipe:5,locais:10,ruinas:100,
+ qi:[.25,.02], /* custo do estágio imortal k, em estágios 100: a + b·k */
+ nv:k=>Math.round(24*Math.pow(k,1.5)), /* cristais do nível k para o k+1 */
+ fr:t=>1+Math.floor(t/12), /* frutos do ponto de talento t para o t+1 */
+ selo:p=>2+p*2, /* selos da promoção p */
+ forca:i=>2.5e8*Math.pow(1+i/3,2.35), rende:i=>1.6*Math.pow(1+i*.32,1.12)};
+const TAL={D:8,C:10,B:13,A:17,S:22,SS:28,SSS:34};
+// as 4 ordens das companheiras. Cada uma sustenta uma relíquia, que passa ao personagem uma parte bem pequena (k) do poder delas
+const ORDEM=[
+ {n:'Lâmina',r:'Espada do Alvorecer',p:'espada',el:'fogo',st:'atk',k:.01,c:[4,6,12,13,15,17],f:'Fruto da Lâmina',d:'Quem abre caminho'},
+ {n:'Muralha',r:'Manto das Nuvens',p:'costas',el:'terra',st:'def',k:.004,c:[1,11,16,19,21,22],f:'Fruto da Muralha',d:'Quem guarda e constrói'},
+ {n:'Fonte',r:'Coroa da Fonte',p:'cabeca',el:'agua',st:'hp',k:.08,c:[0,5,8,9,18,20],f:'Fruto da Fonte',d:'Quem cuida e cura'},
+ {n:'Véu',r:'Anel dos Nove Elementos',p:'anel',el:'yin',st:'ea',k:.02,c:[2,3,7,10,14,23,24],f:'Fruto do Véu',d:'Quem vê o que ninguém vê'}];
+const NST={atk:'Ataque',def:'Defesa',hp:'Vida',ea:'Ataque elemental'};
+// marcos das relíquias: [nome, atributo ('*' = o da relíquia), quantos u por passo, soma que conta, total pedido para chegar ao passo j]
+const MARCO_R=[['Companheiras na ordem','hp',2,'q',j=>j],['Soma dos níveis','atk',1,'nv',j=>50*j],['Soma dos talentos','def',1,'tal',j=>25*j],['Poder somado','*',2,'pod',j=>5e9*j*(j+1)]];
+const RUINA=['Portão Caído','Jardim de Vidro','Biblioteca Afundada','Observatório Partido','Ponte sem Fim','Cemitério de Espadas','Palácio do Sal','Poço das Estrelas','Teatro Mudo','Forja Extinta','Mosteiro Suspenso','Colmeia de Jade','Aqueduto Quebrado','Cidade das Sombras','Trono Vazio','Relógio Parado','Floresta de Pedra','Farol das Nuvens','Labirinto Branco','Arena dos Primeiros','Santuário da Chuva','Mar de Areia','Escada Torta','Cofre dos Sóis','Ninho do Dragão'];
+const LOCAL_R=['Borda leste','Borda oeste','Pátio de fora','Corredor','Jardim seco','Salão menor','Cripta','Torre','Salão do tesouro','Coração da ruína'];
+// Bazar Celestial: [id, nome, preço em cristais, estoque por dia, texto]
+const BAZAR=[['f0','Fruto da Lâmina',160,6,'Talento para a ordem da Lâmina'],['f1','Fruto da Muralha',160,6,'Talento para a ordem da Muralha'],['f2','Fruto da Fonte',160,6,'Talento para a ordem da Fonte'],['f3','Fruto do Véu',160,6,'Talento para a ordem do Véu'],['selo','Selo de Promoção',420,3,'Abre mais 50 níveis e soma 5 de talento'],['inc','Incenso Imortal',300,2,'Rende 2 horas de Qi na hora']];
+
+// Bestas: n é a estrela de nascença, e a atual, r o refino. Nascida 3 vai até 4; nascida 4 vai até 5; nascida 5 já nasce no topo, e é mais forte que uma 4 que chegou a 5
+// tal: talento para a companheira, por 'nascença:atual'; ref: talento por refino; u: quantos CEU.u por refino, quando o pet acompanha você; mult: status do jogador com a besta nascida 5
+const BESTA_C={tal:{'2:2':4,'3:3':8,'3:4':20,'4:4':26,'4:5':55,'5:5':80},ref:[0,0,0,1,2,5],ess:v=>2+v, /* essências do vigor v para o v+1: cada vigor dá +1 de talento */ uv:.25,u:[0,0,0,.5,1,2.5],max:{2:2,3:4,4:5,5:5},sobe:{3:6,4:6},custoRef:r=>1+Math.floor(r/3),mult5:.46};
+// Jardim das Bestas: a energia do céu leva os pets de 2 a 3 estrelas, e o altar choca ovos celestes
+const JARDIM={ch4:.01,cacaOvo:43200,ovosNpc:3,
+ mis:{nv:['Suba 5 níveis de companheiras',5],baz:['Compre 3 itens no Bazar Celestial',3],t9:['Vença 5 bestas T9 no mundo mortal',5],luta:['Vença 8 lutas no mundo mortal',8],tal:['Melhore 1 talento',1]},npc:['Qing He','Guardiã do Jardim','Ovo não tem pressa, você também não. Mas se puder ajudar hoje, eu separo três para você.']};
+
+// os quatro seres celestiais: bestas que tomaram forma humana. [nome, o que é, pintura provisória, cor, falas]
+const CELES=[
+ ['He Yun','A Garça das Nuvens','garca','#9fe8ff',['“Fiquei parada tanto tempo que as nuvens me confundiram com uma delas.”','“Você caminha como quem ainda conta os passos. Aqui em cima não precisa.”','“O vento perguntou por você. Eu disse que viria.”']],
+ ['Yu Tu','A Coelha da Lua','coelho','#e6c9ff',['“Estou moendo remédio. Não, não é para você. Tá bom, um pouquinho.”','“A lua é mais fria do que parece. Trouxe meias?”','“Shhh. O ovo está sonhando.”']],
+ ['Bai Hu','A Tigresa Branca','pantera','#ffd98a',['“Se veio lutar, chegou tarde. Já ganhei hoje.”','“Pode sentar. Não mordo quem traz mana.”','“Sua companheira tem boa postura. Diga a ela que eu reparei.”']],
+ ['Long Li','A Carpa que virou Dragão','carpa','#ff8f6b',['“Subi a cachoeira mil vezes. Na mil e uma, esqueci de cair.”','“Ainda gosto de lagos. O céu é só um lago virado.”','“Paciência também é um tipo de força. A maior, eu acho.”']]];
+const CEL={amiga:5,ovo:.06,sorte:.0002,teto:.12,cuida:5,ninhos:4,chance:[[5,.01],[4,.19]]};
+BAZAR.push(['nec','Néctar das Estrelas',240,3,'Dá 1 de mana a um ser celestial, além da visita do dia']);
+
+// Ilhas Errantes: cada visita cai em uma ilha ao acaso. Em quatro delas mora um ser celestial, que vira sua amiga depois de CEL.amiga encontros
+// [nome, pintura provisória, x, y, peso, o que dá: número = ser celestial, texto = recompensa, frase]
+const ILHA={max:8,recarga:7200,l:[
+ ['Ninho das Nuvens','p_bib',22,13,8,0,''],['Pomar Suspenso','p_horta',74,9,16,'fr','As árvores crescem de cabeça para baixo. Os frutos caem para cima, e você os pega no ar.'],
+ ['Jardim da Lua','p_fest',50,23,8,1,''],['Mina de Estrelas','p_mina',18,36,16,'cr','Alguém cavou a noite aqui. Sobraram pedaços brilhando no chão.'],
+ ['Templo das Feras','p_cacadores',80,33,16,'ess','Pegadas de todos os tamanhos levam ao mesmo altar, e ele ainda está quente.'],['Pico do Rugido','p_treino',47,47,8,2,''],
+ ['Fonte do Néctar','p_alq',18,59,8,'nec','A água sobe pela pedra e tem gosto de manhã.'],['Lago Invertido','p_residencia',79,55,8,3,''],
+ ['Ninho Abandonado','p_entreposto',44,70,7,'ov','Um ovo foi esquecido aqui, ainda morno.'],['Oficina dos Selos','p_oficina',80,75,5,'selo','O artesão saiu e deixou a porta aberta, com um bilhete: “leve um”.']]};
+
+// o corpo de quem ascende: igual para todos, não importa como a vida mortal terminou. Fica acima do mortal mais forte possível
+const IMORTAL={atk:1e11,def:4e10,hp:8e11,ea:2e11,er:6e9,vel:180,crit:80,critM:3,golpeM:10,en:4e5,rHp:.04,rEn:.04,sorte:35,qi:6.5e7,sobem:4};
