@@ -125,7 +125,7 @@ const ESTILO={espada:'Equilíbrio: um pouco de tudo',machado:'Golpe pesado e mui
 const GOLPE={espada:1.23,machado:1.48,leque:1.19,chakram:.7,cajado:1.46,lanca:1.33,martelo:1.61}; // multiplica todo o ataque; com duas armas vale a média. Calibrado para os conjuntos do mesmo tier ficarem a uns 5% um do outro em poder
 // qual besta guarda cada um dos 48 locais. Numa região os 6 elementos são todos diferentes, nunca há dois iguais seguidos, e o chefe tem o elemento da região. A força não vem daqui: vem de indGuarda
 const GUARDA_B=[0,10,20,27,35,0,10,18,27,35,1,10,18,26,35,0,9,19,26,35,0,9,26,29,1,10,18,27,35,4,9,17,30,32,2,6,18,26,35,0,8,21,26,34,1,12,22,32];
-BAL.daoVel=.55;BAL.maxAtaques=3; // com o dobro da velocidade do inimigo você ataca 2x por rodada; com o triplo, 3x (limite)
+BAL.chForte=1/3;BAL.daoVel=.55;BAL.maxAtaques=3; // com o dobro da velocidade do inimigo você ataca 2x por rodada; com o triplo, 3x (limite)
 BAL.guardiao=1.1; BAL.guardiaoPrimeiro=.8; BAL.guardiaoChefe=1.4; BAL.guardaHp=3.5; BAL.chefeHp=4; BAL.torreHp=3; BAL.torreCresce=.06;
 // força do mundo por tier: acompanha quem chega ali pela primeira vez (T0-T4 na 1ª vida, T5-T6 na 2ª, T7-T8 na 3ª, T9 na 4ª). A tribulação não usa: tem a força própria dela
 BAL.mundo=[1,1,1,1,1.9,4.6,6.4,12.8,22,46];BAL.mundoBesta=1;BAL.mundoDuelo=1;BAL.mundoTorre=1.35; // o 6º local tem o chefe; vencê-lo abre a região seguinte

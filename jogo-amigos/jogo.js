@@ -400,11 +400,12 @@ function acao(tipo,id){if(!F||F.fim)return;if(F.pend){fechaRodada();if(!F||F.fim
  if(F.e.hp<=0)F.e=vivos[0];
  F.av-=1;if(F.av>=1)diz('Rápido demais: você ataca de novo!');else{F.pend=1;if(!ritmoLuta)fechaRodada()}
  if(F)F.turno++;mudou=true}
-function faseInimiga(){for(const e of F.es){if(e.hp<=0||F.fim)continue;golpeInimigo(e);if(e.sl!=null&&!F.fim)regraSalao(e)}F.def=false;F.fase=(F.fase||0)+1;if(!F.fim&&(F.e.sl===2?F.fase%2===1:F.fase%4===3)){const v=F.es.filter(e=>e.hp>0);const e=v[ri(v.length)];if(e){e.prep=true;diz(e.nome+' prepara um golpe forte. Defenda!')}}F.prep=F.es.some(e=>e.hp>0&&e.prep)}
+// golpe forte: sorteado depois de cada rodada, com aviso, e nunca dois seguidos. Com 1 chance em 3 a média é um a cada 4 golpes. A Tribulação dos Nove Raios (salão 2) tem ritmo próprio
+function faseInimiga(){for(const e of F.es){if(e.hp<=0||F.fim)continue;golpeInimigo(e);if(e.sl!=null&&!F.fim)regraSalao(e)}F.def=false;F.fase=(F.fase||0)+1;if(!F.fim&&(F.e.sl===2?F.fase%2===1:!F.es.some(e=>e.hp>0&&e.prep)&&F.fForte!==F.fase-1&&rnd()<BAL.chForte)){const v=F.es.filter(e=>e.hp>0);const e=v[ri(v.length)];if(e){e.prep=true;diz(e.nome+' prepara um golpe forte. Defenda!')}}F.prep=F.es.some(e=>e.hp>0&&e.prep)}
 function golpeInimigo(e){const c=calc();if(e.atord){e.atord=0;return}
  // todo golpe tem parte bruta e parte elemental. Sua resistência ao elemento soma na defesa;
  // negar tira a parte elemental, absorver transforma essa parte em cura
- const forte=e.prep;e.prep=false;if(e.sl===4)e.el=[Object.keys(ELEM)[ri(9)]];const el=e.el[ri(e.el.length)],D=c.def+c.er[el],f=forte?2.1:1,re=1-Math.min(60,c.rt[e.tipo]||0)/100,sorte=.9+rnd()*.2;
+ const forte=e.prep;e.prep=false;if(forte)F.fForte=F.fase||0;if(e.sl===4)e.el=[Object.keys(ELEM)[ri(9)]];const el=e.el[ri(e.el.length)],D=c.def+c.er[el],f=forte?2.1:1,re=1-Math.min(60,c.rt[e.tipo]||0)/100,sorte=.9+rnd()*.2;
  const bruto=danoMedio(e.atk,D)*f*re*sorte,cheio=danoMedio(e.atk*(1+BAL.inimigoElem),D)*f*re*sorte,ab=c.abs[el],ng=ab||c.nega[el];
  let d=ng?bruto:cheio;if(ab){const q=cheio-bruto;s.hp=Math.min(c.hp,s.hp+q);diz('Você absorve '+num(q)+' de '+ELEM[el][0]+' como vida.')}
  fxe({t:'ini',i:F.es.indexOf(e),d:d*(F.def?.4:1)*(1-(F.escudo||0)),el,forte,def:F.def,esc:F.escudo,ab,trib:e.tb!=null});
