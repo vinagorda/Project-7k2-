@@ -176,7 +176,7 @@ const poderContra=e=>{const c=calc(),n=e.el.length||1,D=c.def+e.el.reduce((a,x)=
 const poderE=e=>poderDe(e.atk*(1+BAL.inimigoElem),e.def,e.max)*Math.pow(e.qtd||1,.62);
 // os dois manuais iniciais seguem você: Alma usa o elemento da linhagem, Corpo o do físico
 const elMan=id=>id==='alma0'?LINH[s.linh.id][1]:id==='corpo0'?FIS[s.fis.id][1]:manDe(id)[3];
-const crescDoMan=id=>Object.fromEntries(Object.entries(ASP[manDe(id)[0]][2]).map(([q,v])=>[q,q==='compP'?v*2:v*fTier(manDe(id)[2])]));
+const crescDoMan=id=>Object.fromEntries(Object.entries(ASP[manDe(id)[0]][2]).map(([q,v])=>[q,q==='compP'?v*2:v*(BAL.manNv[q]||1)*fTier(manDe(id)[2])]));
 const elemDoMan=id=>BAL.elemManual*s.man[id].lv*10*g(s.n)*(1+.1*manDe(id)[2]);
 // bônus de marco também cresce com o tier; compreensão não, para o tempo de estudo ser igual em todos
 const bonusMarco=(a,k,t)=>Object.fromEntries(Object.entries(ASP[a][3][k][1]).map(([q,v])=>[q,q==='compP'?v:Math.round(v*(1+.15*t))]));
@@ -409,7 +409,7 @@ function golpeInimigo(e){const c=calc();if(e.atord){e.atord=0;return}
  // negar tira a parte elemental, absorver transforma essa parte em cura
  const forte=e.prep;e.prep=false;if(forte)F.fForte=F.fase||0;if(e.sl===4)e.el=[Object.keys(ELEM)[ri(9)]];const el=e.el[ri(e.el.length)],D=c.def+c.er[el],f=forte?2.1:1,re=1-Math.min(60,c.rt[e.tipo]||0)/100,sorte=.9+rnd()*.2;
  const bruto=danoMedio(e.atk,D)*f*re*sorte,cheio=danoMedio(e.atk*(1+BAL.inimigoElem),D)*f*re*sorte,ab=c.abs[el],ng=ab||c.nega[el];
- let d=ng?bruto:cheio;if(ab){const q=cheio-bruto;s.hp=Math.min(c.hp,s.hp+q);diz('Você absorve '+num(q)+' de '+ELEM[el][0]+' como vida.')}
+ let d=ng?bruto:cheio;if(ab){const q=(cheio-bruto)*(s.nono?1:BAL.absorve);s.hp=Math.min(c.hp,s.hp+q);diz('Você absorve '+num(q)+' de '+ELEM[el][0]+' como vida.')}
  fxe({t:'ini',i:F.es.indexOf(e),d:d*(F.def?.4:1)*(1-(F.escudo||0)),el,forte,def:F.def,esc:F.escudo,ab,trib:e.tb!=null});
  if(F.def)d*=.4;if(F.escudo){d*=1-F.escudo;F.escudo=0}s.hp-=d;F.ultE={d,n:(F.ultE?F.ultE.n:0)+1};
  diz(e.nome+(forte?' solta o golpe carregado: ':' ataca: ')+num(d)+(ng&&!ab?', '+ELEM[el][0]+' negado':''));
