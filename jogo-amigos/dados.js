@@ -1,6 +1,6 @@
 // ===== TODO O CONTEÚDO E O BALANCEAMENTO DO JOGO FICAM AQUI =====
 const BAL={cicatriz:t=>t===8?.5:.6,
- uniao:[.42,.6], // corpo e sangue no SS ou acima: força do Guardião do Portão (estágio 90) e da ascensão (só para quem passou o Portão de primeira). É a recompensa de quem investe bem na Árvore: dá para fechar em 3 vidas
+ uniao:[.7,.6], // corpo e sangue no SS ou acima: força do Guardião do Portão (estágio 90) e da ascensão (só para quem passou o Portão de primeira). É a recompensa de quem investe bem na Árvore: dá para fechar em 3 vidas
 
  base:1.13,           // força cresce 1,13x por estágio (era 1,2: os números ficavam grandes demais). Bestas, guardiões, torre, rivais e tribulações saem da mesma curva
  esc:{de:1.2,anc:Math.pow(1.13/1.2,6),w:[.813,.823,.858,.896,.939,.982,1.017,1.046,1.07,1.07],qi:1.08/1.16}, // anc: ajuste de itens e pílulas, que são do começo do tier; w: ajuste do inimigo por posição dentro do tier (0 a 9). Os dois mantêm a proporção que existia na escala antiga
@@ -18,7 +18,7 @@ const BAL={cicatriz:t=>t===8?.5:.6,
  bolsa:50, deposito:200,
  explorarSeg:60,
  inimigoHp:140, inimigoAtk:7, inimigoDef:5, inimigoTier:.3, // +30% de força por tier
- quebra:2, /* turnos seus, depois do Impulso, com a defesa do alvo pela metade */ autoVolta:120, autoGolpe:.85, autoPausa:2, /* Auto: segundos por golpe e segundos entre uma luta e a próxima */ /* força da tribulação ao fim de cada grande reino. As paredes começam na 4ª; a última é a ascensão */ tribF:[1.2,1.4,1.6,4.4,10.2,9,27,18,135,100]/* três paredes: estágios 50, 70 e 90. Cada uma encerra uma vida, e a cicatriz (BAL.cicatriz) deixa a seguinte passar */,
+ quebra:2, /* turnos seus, depois do Impulso, com a defesa do alvo pela metade */ autoVolta:120, autoGolpe:.85, autoPausa:2, /* Auto: segundos por golpe e segundos entre uma luta e a próxima */ /* força da tribulação ao fim de cada grande reino. As paredes começam na 4ª; a última é a ascensão */ /* tetos por vida: {tribulação:[até que vida vale, quanto multiplica]}. Mesmo perfeita, a 1ª vida para na Sombra do Vazio e a 2ª na Ira do Céu; na 3ª a Caverna só abre no limite. Da 4ª em diante não há teto. Quem já tem a cicatriz daquela tribulação não pega o teto */ teto:{5:[1,4],7:[2,12],9:[3,2]},tribF:[1.4,1.8,2.2,4.4,10.2,12,27,18,135,100]/* três paredes: estágios 50, 70 e 90. Cada uma encerra uma vida, e a cicatriz (BAL.cicatriz) deixa a seguinte passar */,
  jornadaPeso:.5,       // cada item que falta na Jornada Perfeita fortalece a ascensão em até 50%
   cargaTurno:15,
  xpManual:1.38, xpManualPot:2.4, xpManualTier:1, /* 1 = mesmo tempo para qualquer tier */ // xp do nível = 1.3 x nível^2.4: nv 25 ~6 h, 45 ~2 dias, 65 ~1 semana, 90 ~19 dias
@@ -126,7 +126,7 @@ const GOLPE={espada:1.23,machado:1.48,leque:1.19,chakram:.7,cajado:1.46,lanca:1.
 // qual besta guarda cada um dos 48 locais. Numa região os 6 elementos são todos diferentes, nunca há dois iguais seguidos, e o chefe tem o elemento da região. A força não vem daqui: vem de indGuarda
 const GUARDA_B=[0,10,20,27,35,0,10,18,27,35,1,10,18,26,35,0,9,19,26,35,0,9,26,29,1,10,18,27,35,4,9,17,30,32,2,6,18,26,35,0,8,21,26,34,1,12,22,32];
 BAL.chForte=1/3;BAL.daoVel=.55;BAL.maxAtaques=3; // com o dobro da velocidade do inimigo você ataca 2x por rodada; com o triplo, 3x (limite)
-BAL.guardiao=1.1; BAL.guardiaoPrimeiro=.8; BAL.guardiaoChefe=1.4; BAL.guardaHp=3.5; BAL.chefeHp=4; BAL.torreHp=3; BAL.torreCresce=.06;
+BAL.guardaT=[1,1.4,1.4,1.5,1.25,1.3,1.3,1.3,1,1]; /* só os guardiões do Explorar, por tier: o chefe cai perto do fim do reino para o jogador padrão */ BAL.guardiao=1.1; BAL.guardiaoPrimeiro=.8; BAL.guardiaoChefe=1.4; BAL.guardaHp=3.5; BAL.chefeHp=4; BAL.torreHp=3; BAL.torreCresce=.06;
 // força do mundo por tier: acompanha quem chega ali pela primeira vez (T0-T4 na 1ª vida, T5-T6 na 2ª, T7-T8 na 3ª, T9 na 4ª). A tribulação não usa: tem a força própria dela
 BAL.mundo=[1,1,1,1,1.9,4.6,6.4,12.8,22,46];BAL.mundoBesta=1;BAL.mundoDuelo=1;BAL.mundoTorre=1.35; // o 6º local tem o chefe; vencê-lo abre a região seguinte
 // cidades: nome, preço do terreno (tier), livraria?, posição no mapa, ícone, fundo, elemento

@@ -311,7 +311,7 @@ function confereRui(){for(const i in s.rui.eq)if(s.rui.eq[i].reduce((a,k)=>a+svP
 function mandaCacar(k){k=k==null?null:+k;if(k!=null&&(!temSv(k)||ruiDe(k)>=0))return false;s.jar.ca=k;mudou=true;return true}
 // ---- luta ----
 const mundoEm=L=>{const x=clamp(L/EST-.5,0,9),a=Math.floor(x),b=Math.min(9,a+1);return BAL.mundo[a]*Math.pow(BAL.mundo[b]/BAL.mundo[a],x-a)};
-function besta(t,i,mod={}){const b=BESTAS[t][i],L=EST*t+i*8.5/(NB_T-1),f=(1+BAL.inimigoTier*t)*(mod.f||1)*(mod.nu?1:mod.gd?BAL.mundo[t]:Math.pow(BAL.mundo[t],BAL.mundoBesta));
+function besta(t,i,mod={}){const b=BESTAS[t][i],L=EST*t+i*8.5/(NB_T-1),f=(1+BAL.inimigoTier*t)*(mod.f||1)*(mod.nu?1:mod.gd?BAL.mundo[t]*BAL.guardaT[t]:Math.pow(BAL.mundo[t],BAL.mundoBesta));
  return{nome:(mod.pre||'')+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i,max:BAL.inimigoHp*gI(L)*f*(mod.hp||1),atk:BAL.inimigoAtk*gI(L)*f*(mod.atk||1),def:BAL.inimigoDef*gI(L)*f,vel:10+4*t+.06*t*t+i*5/(NB_T-1)}}
 // Jornada Perfeita: o que a ascensão cobra. Cada item vai de 0 a 1
 function jornada(){const F=(a,b)=>clamp(a/b,0,1),no=q=>{const l=ARV.filter(n=>n[1]===q);return F(l.reduce((a,n)=>a+(s.arv[n[0]]||0),0),l.reduce((a,n)=>a+n[5],0))},eq=ESPACOS.map(e=>s.eq[e]).filter(Boolean),dm=s.eq.mao1&&duasMaos(s.eq.mao1.p),ne=ESPACOS.length-(dm?1:0),pz=Object.keys(PIL).length*PIL_MAX*10;let pil=0;for(let t=0;t<10;t++)pil+=pilDoTier(t);
@@ -322,7 +322,8 @@ const jaVenceu=t=>s.vidas.some(v=>v.n>=(t+1)*EST);
 // cicatriz: uma vida que chegou a esta tribulação deixa a alma marcada, e nas vidas seguintes ela vem mais fraca (menos a última)
 const cicatriz=t=>t<9&&s.vidas.some(v=>v.n>=t*EST+EST-1);
 const uniao=t=>(t===8||t===9&&!cicatriz(8))&&grI('f')>4&&grI('l')>4;
-const tribForca=t=>BAL.tribF[t]*Math.min(cicatriz(t)?BAL.cicatriz(t):1,uniao(t)?BAL.uniao[t-8]:1)*(jaVenceu(t)?1-.1*(s.arv.r4||0):1)*(t===9?1+BAL.jornadaPeso*jornada().reduce((a,x)=>a+1-x[2],0):1);
+const tetoV=t=>{const q=BAL.teto[t];return q&&s.vidas.length<q[0]&&!cicatriz(t)?q[1]:1};
+const tribForca=t=>BAL.tribF[t]*tetoV(t)*Math.min(cicatriz(t)?BAL.cicatriz(t):1,uniao(t)?BAL.uniao[t-8]:1)*(jaVenceu(t)?1-.1*(s.arv.r4||0):1)*(t===9?1+BAL.jornadaPeso*jornada().reduce((a,x)=>a+1-x[2],0):1);
 const TRIB=[['Tribulação do Vento','wind-hole',['vento']],['Tribulação do Fogo','flame-spin',['fogo']],['Tribulação do Trovão','lightning-storm',['raio']],['Demônio Interior','daemon-skull',['yin']],['Tribulação dos Nove Raios','lightning-trio',['raio']],['Sombra do Vazio','cowled',['yin']],['Eco do Eu','ghost-ally',['yin','yang']],['Ira do Céu','lightning-shout',['raio','yang']],['Guardião do Portão','temple-gate',['metal']],['O Nono Céu','sun-radiations',['yin','yang']]];
 const poeTrib=(e,t)=>{e.tb=t;e.nome=TRIB[t][0];e.ico=TRIB[t][1];e.el=[...TRIB[t][2]]};
 // ---- a Caverna Entre os Mundos: a ascensão são 10 salões, cada um com o eco de uma tribulação. s.cav: quantos já venceu nesta vida. A força vem de SALAO (dados.js)
