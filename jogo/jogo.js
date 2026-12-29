@@ -544,6 +544,12 @@ const semVaga=(est,j)=>jobsDe(est).length>=nVagas(est)+VAGAS.espera&&!(j&&s.fila
 // o mesmo trabalho soma no espaço que já ocupa. pg guarda o que foi pago, para devolver se cancelar
 function poeJob(j,pg){const o=s.fila.find(x=>mesmoJob(x,j));if(o){if(pg){const f=o.q/(o.q0||o.q);for(const k in o.pg||{})o.pg[k]*=f;o.pg=o.pg||{};for(const k in pg)o.pg[k]=(o.pg[k]||0)+pg[k]}o.q+=j.q;o.q0=o.q;if(j.novo)o.novo=true}else s.fila.push({...j,ac:0,q0:j.q,pg,k:s.prox++});mudou=true;return true}
 function cancela(k){const i=s.fila.findIndex(j=>j.k===k);if(i<0)return false;const j=s.fila[i];s.fila.splice(i,1);if(j.est)ganhaMat(j.id,j.t,j.q);else for(const m in j.pg||{}){const q=Math.floor(j.pg[m]*j.q/(j.q0||j.q)+1e-6);if(q>0){if(m.startsWith('l_')){const l=m.slice(2),o=s.liq[l]||(s.liq[l]={});o[j.t]=(o[j.t]||0)+q}else ganhaMat(m,j.t,q)}}mudou=true;return true}
+// por que não deu para criar, na ordem em que o jogador resolve
+function porqueCria(id,t,liq){t=+t;const b=liq?LIQ[id][3]:bancaDe(id),n=(liq?LIQ[id][0]:nomeRec(id))+' T'+t;
+ if(!liq&&!sabe(id,t))return 'Você ainda não sabe a receita: '+n+'. '+(podeDescobrir(t)?'Descubra em Estudar.':semTier(t));
+ if(s.of[b].nv<nvTier(t))return n+' abre no nível '+nvTier(t)+' de '+OFICIO[b][0].toLowerCase()+'.';
+ if((liq?maxLiq(id,t):maxCria(id,t,pedeElem(id)?elMais(t):undefined))<1)return 'Faltam materiais para '+n+'.';
+ return semVaga(false)?'Os espaços de criação estão cheios.':'Não deu para criar agora. Confira a quantidade e os materiais.'}
 function cria(id,t,q,liq,el){const b=liq?LIQ[id][3]:bancaDe(id);if(!liq&&!sabe(id,t))return false;if(!liq&&pedeElem(id)&&!el)el=elMais(t);q=Math.min(q,liq?maxLiq(id,t):maxCria(id,t,el));if(q<1||s.of[b].nv<nvTier(t))return false;const j={id,t,q,b,liq:!!liq,el};if(semVaga(false,j))return false;return poeJob(j,paga(liq?LIQ[id][2]:custoDe(id,el),t,q,b))}
 // ---- receitas: cada uma é descoberta por tier, estudando materiais que ela usa ----
 const chRec=(id,t)=>(ehPeca(id)?id.slice(2):id)+t, sabe=(id,t)=>!!s.des[chRec(id,t)];
