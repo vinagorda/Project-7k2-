@@ -323,7 +323,9 @@ const chegou=t=>t<9&&s.vidas.some(v=>v.n>=t*EST+EST-1);
 // cicatriz: a alma que parou nesta tribulação a encontra mais fraca nas vidas seguintes, até vencer. Quem já venceu em outra vida a enfrenta inteira (a última não deixa cicatriz)
 const cicatriz=t=>chegou(t)&&!jaVenceu(t);
 const uniao=t=>(t===8||t===9&&!chegou(8))&&grI('f')>4&&grI('l')>4;
-const tetoV=t=>{const q=BAL.teto[t];return q&&s.vidas.length<q[0]?q[1]:1};
+const tetoV=(t,v=s.vidas.length)=>(BAL.teto[t]||[])[v]||1;
+// quanto a tribulação enfraquece na próxima vida para quem parar nela agora (0 se não enfraquece)
+const alivio=t=>{const v=s.vidas.length,p=tetoV(t,v+1);return Math.max(0,100-(p>1?p:BAL.cicatriz(t))/tetoV(t)*100)};
 const tribForca=t=>BAL.tribF[t]*tetoV(t)*Math.min(cicatriz(t)&&tetoV(t)===1?BAL.cicatriz(t):1,uniao(t)?BAL.uniao[t-8]:1)*(t===9?1+BAL.jornadaPeso*jornada().reduce((a,x)=>a+1-x[2],0):1);
 const TRIB=[['Tribulação do Vento','wind-hole',['vento']],['Tribulação do Fogo','flame-spin',['fogo']],['Tribulação do Trovão','lightning-storm',['raio']],['Demônio Interior','daemon-skull',['yin']],['Tribulação dos Nove Raios','lightning-trio',['raio']],['Sombra do Vazio','cowled',['yin']],['Eco do Eu','ghost-ally',['yin','yang']],['Ira do Céu','lightning-shout',['raio','yang']],['Guardião do Portão','temple-gate',['metal']],['O Nono Céu','sun-radiations',['yin','yang']]];
 const poeTrib=(e,t)=>{e.tb=t;e.nome=TRIB[t][0];e.ico=TRIB[t][1];e.el=[...TRIB[t][2]]};
@@ -334,22 +336,23 @@ function inimigoDe(o){
  let e;
  if(o.modo==='besta'||o.modo==='caca'){e=besta(o.t,o.i,o.poss?{f:1.5,pre:'Possuído: '}:{});if(o.matilha){e.max*=.85;e.atk*=.55;e.qtd=3}}
  if(o.modo==='guarda'){const [r,l]=[o.r,o.l];{const [t,i,m]=forcaGuarda(r,l);e=besta(t,i,{...m,gd:1});const j=GUARDA_B[r*6+l],b=BESTAS[t][j];Object.assign(e,{nome:b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],i:j})}e.nome=(l===5?'Chefe: ':'Guardião: ')+e.nome}
- if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
+ if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});if(t>3&&t<9)e.va=BAL.tribVel;poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
  if(o.modo==='duelo')e=rivalDe(o.i);if(o.modo==='pal')e=forcaPal(o.i);
  if(o.modo==='torre'){const a=s.torre+1;const L=a*1.1,t=Math.min(9,Math.floor(L/EST)),b=BESTAS[t][a%NB_T];const f=Math.max(1.05+L*BAL.torreCresce,BAL.mundoTorre*mundoEm(L));e={nome:'Eco '+a+': '+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i:0,max:BAL.inimigoHp*gI(L)*f*BAL.torreHp,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:11+L*.5}}
  return e}
 // com ritmoLuta (ligado pela tela) a resposta do inimigo fica em F.pend até a tela chamar fechaRodada; sem ele (simulação) tudo se resolve na hora
 let ritmoLuta=false;
-function fechaRodada(){if(!F||!F.pend)return;const ini=F.pend==='ini';F.pend=0;if(F.fim)return;faseInimiga();if(F&&!F.fim&&!ini)F.av=ataquesDe(Math.max(...F.es.filter(e=>e.hp>0).map(e=>e.vel)))}
+function fechaRodada(){if(!F||!F.pend)return;const ini=F.pend==='ini';F.pend=0;if(F.fim)return;faseInimiga();if(F&&!F.fim&&!ini)F.av=ataquesDe(Math.max(...F.es.filter(e=>e.hp>0).map(velAt)))}
 function iniciaLuta(o){const c=calc();if(o.modo!=='caca')AU=null;if(s.ferido&&o.modo!=='caca'){avisa('Espere a vida encher para voltar à luta.','ruim');return false}
  let e=inimigoDe(o);
  e.hp=e.max;if(e.t!=null&&(o.modo==='besta'||o.modo==='caca'))s.visto[o.t+'-'+o.i]=1;
  const es=o.matilha&&(o.modo==='besta'||o.modo==='caca')?[1,2,3].map(k=>({...e,nome:e.nome+' '+k})):[e];e=es[0];
- F={o,e,es,xm:0,foco:0,av:ataquesDe(e.vel),turno:1,carga:0,cd:{},escudo:0,def:false,log:[],fim:null,chefe:o.modo==='trib'||o.modo==='guarda'||o.modo==='torre'||o.modo==='pal'};
+ F={o,e,es,xm:0,foco:0,av:ataquesDe(velAt(e)),turno:1,carga:0,cd:{},escudo:0,def:false,log:[],fim:null,chefe:o.modo==='trib'||o.modo==='guarda'||o.modo==='torre'||o.modo==='pal'};
  fxe({t:'entra',nome:e.nome,el:e.el[0],chefe:o.modo!=='besta'&&o.modo!=='torre'});
  if(e.vel>c.vel){diz(e.nome+' é mais rápido e ataca primeiro.');if(ritmoLuta)F.pend='ini';else faseInimiga()}else diz('Você é mais rápido e começa.');
  mudou=true;return true}
 // quantas vezes você age por rodada contra um inimigo com esta velocidade
+const velAt=e=>e.vel*(e.va||1); // velocidade que conta para os ataques extras; quem começa a luta usa e.vel
 const ataquesDe=v=>clamp(Math.floor(Math.round(calc().vel)/Math.round(v)),1,BAL.maxAtaques);
 const fxe=o=>{if(aoGolpe&&F&&!(F.o.modo==='caca'&&o.t==='fim'&&o.r==='vitoria'))aoGolpe(o)};
 const diz=t=>{F.log.unshift(t);F.log.length=Math.min(F.log.length,30)};
@@ -892,7 +895,7 @@ function inicioCeu(){const a=s;try{if(!a.teste){guardaLuta();const v=localStorag
 function voltaReal(){let v;try{v=localStorage.getItem(CHAVE+'-antes')}catch(e){}if(!v||!s.teste)return false;s=novo();F=null;AU=null;abre(v);s.t=Date.now();sujo();salva();try{localStorage.removeItem(CHAVE+'-antes')}catch(e){}return true}
 // boneco perfeito, só no painel de testes. Na primeira vez em cada personagem, guarda uma cópia dele antes
 const PERF={antes(){if(s.nono)return false;if(!s.pf){if(!poeCopia())return false;s.pf=1}return true},
- set(el){const t=maior(),m1=s.eq.mao1&&s.eq.mao1.p||'espada',m2=duasMaos(m1)?null:s.eq.mao2&&s.eq.mao2.p||'espada';
+ set(el){const t=maior(),m1='machado',m2='chakram';
   for(const e of ESPACOS){const p=e==='mao1'?m1:e==='mao2'?m2:e.startsWith('anel')?'anel':e,v=s.eq[e];if(v&&!v.pf)s.bolsa.push(v);if(!p){delete s.eq[e];continue}const i=criaItem(p,t,0,el);i.r=2;i.up=10;i.fj=1;i.pf=1;s.eq[e]=i}sujo()},
  terra(){for(const k in PREDIOS)s.pred[PREDIOS[k][4]+':'+k]=10;sujo()},
  man(el){const t=maior();for(const a of ['alma','corpo','mente']){const m=MAN.find(m=>m[0]===a&&m[2]===t&&m[3]===el&&!/0$/.test(m[4]))||MAN.find(m=>m[0]===a&&m[2]===t);if(!sabeMan(m[4]))aprendeMan(m[4]);if(s.man[m[4]])ativaMan(m[4],true)}sujo()},
