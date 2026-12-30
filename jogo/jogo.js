@@ -336,23 +336,22 @@ function inimigoDe(o){
  let e;
  if(o.modo==='besta'||o.modo==='caca'){e=besta(o.t,o.i,o.poss?{f:1.5,pre:'Possuído: '}:{});if(o.matilha){e.max*=.85;e.atk*=.55;e.qtd=3}}
  if(o.modo==='guarda'){const [r,l]=[o.r,o.l];{const [t,i,m]=forcaGuarda(r,l);e=besta(t,i,{...m,gd:1});const j=GUARDA_B[r*6+l],b=BESTAS[t][j];Object.assign(e,{nome:b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],i:j})}e.nome=(l===5?'Chefe: ':'Guardião: ')+e.nome}
- if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});if(t>3&&t<9)e.va=BAL.tribVel;poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
+ if(o.modo==='trib'){const t=maior();e=besta(t,NB_T-1,{f:tribForca(t),hp:1.3,nu:1});if(t>3&&t<9)e.vel*=BAL.tribVel;poeTrib(e,t);if(t===9&&!s.nono)poeSalao(e,Math.min(9,s.cav||0))}
  if(o.modo==='duelo')e=rivalDe(o.i);if(o.modo==='pal')e=forcaPal(o.i);
  if(o.modo==='torre'){const a=s.torre+1;const L=a*1.1,t=Math.min(9,Math.floor(L/EST)),b=BESTAS[t][a%NB_T];const f=Math.max(1.05+L*BAL.torreCresce,BAL.mundoTorre*mundoEm(L));e={nome:'Eco '+a+': '+b[0],el:b[1],tipo:TIPOS[b[2]],ico:b[3],esp:b[4],t,i:0,max:BAL.inimigoHp*gI(L)*f*BAL.torreHp,atk:BAL.inimigoAtk*gI(L)*f,def:BAL.inimigoDef*gI(L)*f,vel:11+L*.5}}
  return e}
 // com ritmoLuta (ligado pela tela) a resposta do inimigo fica em F.pend até a tela chamar fechaRodada; sem ele (simulação) tudo se resolve na hora
 let ritmoLuta=false;
-function fechaRodada(){if(!F||!F.pend)return;const ini=F.pend==='ini';F.pend=0;if(F.fim)return;faseInimiga();if(F&&!F.fim&&!ini)F.av=ataquesDe(Math.max(...F.es.filter(e=>e.hp>0).map(velAt)))}
+function fechaRodada(){if(!F||!F.pend)return;const ini=F.pend==='ini';F.pend=0;if(F.fim)return;faseInimiga();if(F&&!F.fim&&!ini)F.av=ataquesDe(Math.max(...F.es.filter(e=>e.hp>0).map(e=>e.vel)))}
 function iniciaLuta(o){const c=calc();if(o.modo!=='caca')AU=null;if(s.ferido&&o.modo!=='caca'){avisa('Espere a vida encher para voltar à luta.','ruim');return false}
  let e=inimigoDe(o);
  e.hp=e.max;if(e.t!=null&&(o.modo==='besta'||o.modo==='caca'))s.visto[o.t+'-'+o.i]=1;
  const es=o.matilha&&(o.modo==='besta'||o.modo==='caca')?[1,2,3].map(k=>({...e,nome:e.nome+' '+k})):[e];e=es[0];
- F={o,e,es,xm:0,foco:0,av:ataquesDe(velAt(e)),turno:1,carga:0,cd:{},escudo:0,def:false,log:[],fim:null,chefe:o.modo==='trib'||o.modo==='guarda'||o.modo==='torre'||o.modo==='pal'};
+ F={o,e,es,xm:0,foco:0,av:ataquesDe(e.vel),turno:1,carga:0,cd:{},escudo:0,def:false,log:[],fim:null,chefe:o.modo==='trib'||o.modo==='guarda'||o.modo==='torre'||o.modo==='pal'};
  fxe({t:'entra',nome:e.nome,el:e.el[0],chefe:o.modo!=='besta'&&o.modo!=='torre'});
  if(e.vel>c.vel){diz(e.nome+' é mais rápido e ataca primeiro.');if(ritmoLuta)F.pend='ini';else faseInimiga()}else diz('Você é mais rápido e começa.');
  mudou=true;return true}
 // quantas vezes você age por rodada contra um inimigo com esta velocidade
-const velAt=e=>e.vel*(e.va||1); // velocidade que conta para os ataques extras; quem começa a luta usa e.vel
 const ataquesDe=v=>clamp(Math.floor(Math.round(calc().vel)/Math.round(v)),1,BAL.maxAtaques);
 const fxe=o=>{if(aoGolpe&&F&&!(F.o.modo==='caca'&&o.t==='fim'&&o.r==='vitoria'))aoGolpe(o)};
 const diz=t=>{F.log.unshift(t);F.log.length=Math.min(F.log.length,30)};
