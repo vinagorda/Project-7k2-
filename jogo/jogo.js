@@ -894,6 +894,7 @@ function voltaReal(){let v;try{v=localStorage.getItem(CHAVE+'-antes')}catch(e){}
 const PERF={antes(){if(s.nono)return false;if(!s.pf){if(!poeCopia())return false;s.pf=1}return true},
  set(el){const t=maior(),m1='machado',m2='chakram';
   for(const e of ESPACOS){const p=e==='mao1'?m1:e==='mao2'?m2:e.startsWith('anel')?'anel':e,v=s.eq[e];if(v&&!v.pf)s.bolsa.push(v);if(!p){delete s.eq[e];continue}const i=criaItem(p,t,0,el);i.r=2;i.up=10;i.fj=1;i.pf=1;s.eq[e]=i}sujo()},
+ chakram(el){const i=criaItem('chakram',maior(),0,el);i.r=2;i.up=10;i.fj=1;s.bolsa.push(i);sujo()},
  terra(){for(const k in PREDIOS)s.pred[PREDIOS[k][4]+':'+k]=10;sujo()},
  man(el){const t=maior();for(const a of ['alma','corpo','mente']){const m=MAN.find(m=>m[0]===a&&m[2]===t&&m[3]===el&&!/0$/.test(m[4]))||MAN.find(m=>m[0]===a&&m[2]===t);if(!sabeMan(m[4]))aprendeMan(m[4]);if(s.man[m[4]])ativaMan(m[4],true)}sujo()},
  nv(a,q){for(const k of a==='todos'?['alma','corpo','mente']:[a]){const id=s.mAt[k],m=s.man[id];if(!m)continue;m.lv=clamp(Math.min(m.lv,tetoMan(id))+q,1,tetoMan(id));m.xp=0;ganhaXpMan(id,0)}sujo()},
