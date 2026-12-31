@@ -117,7 +117,7 @@ const TOUR={
   I_('Mérito compra <b>manuais</b> aqui. Seu cargo define até qual tier você pode aprender.','#tela .c',{se:naSede}),
   T_('Volte ao pátio.',['=st:'],{se:naSede}),
   T_('Por fim, a <b>Arena dos Discípulos</b>.',['st:due','t:seita'],{se:naSede}),
-  I_('Para subir de cargo, vença três rivais. O último só aceita o duelo quando você tiver mérito bastante.','#tela .c',{se:naSede}),
+  I_('Para subir de cargo, vença três rivais. O último só aceita o duelo quando você tiver mérito bastante, a não ser em um cargo que você já teve em outra vida.','#tela .c',{se:naSede}),
   I_('Você está na estrada. Ao chegar em uma cidade, procure o portão da seita dela.',null,{se:()=>!s.seita&&!!s.via})]},
  dia:{ps:[
   T_('Vá ao <b>Combate</b>.','t:combate'),

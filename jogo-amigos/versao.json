@@ -1,6 +1,6 @@
 {
-"v": 1798737291,
-"nome": "31/12 14h14",
+"v": 1798746556,
+"nome": "31/12 16h49",
 "app": 1,
 "arquivos": {
 "app.js": "bb9918877a4873efdbd444f09f0eaa6fab0a1b63af76f771d1db98eacaae4bad",
@@ -12,7 +12,7 @@
 "fontes/figtree600.woff2": "9a129c7db1e2fea5cb3fe10a3a3ffb421c08a75447ca6910d152ed934cb4cc81",
 "fontes/figtree700.woff2": "51ac6ed41fc5785d45f9d1e2b9c51cc6bb7e5069435ce8d2b6cddff92cc386b0",
 "fontes/marcellus400.woff2": "12cb13cfecccc112cbfea843c3cc485bab95f9918340b8eddb0c546b98a9ee62",
-"guia.js": "a7dc00077c8fd5724e55c3be3b3246713ed021d9dd5ea6f9ed15ae89c277539b",
+"guia.js": "ee4a8d9d30c65593556e24f5a170aef0e09acec0fd510a3697be82d7d240437e",
 "icones.js": "d0ce21964083b9461382ee23368a9b1bc71ae5aa0afb49b3f9df8e142b4e5ad6",
 "img/a_agua.webp": "9207af8b51ed0305d2a21f167d22b1e1ea3af7720f7e9ec09fdc93a919a2905f",
 "img/a_fogo.webp": "45c99f2e55b0b41a1d9ecc42bf97b27d306f414d34411c207fef30f780cfddff",
@@ -416,8 +416,8 @@
 "img/x_ovoc.webp": "918655e7197f82c2a799cbc5fe68f2459e75c25dddaaf1f26dd53d4aaf1f8779",
 "img/x_torre.jpg": "9983fd4e94ab58baf39f0218f09634fcde4d04760c8bac642ad2ca049dc2e69e",
 "index.html": "112d3fd24c5f59e17904be309792b01eae518bf5e939c3da35e395127a82f27d",
-"jogo.js": "33ea48c2943176a795ba5293bcd8542acca516679c7bd91e858051780332ec8f",
+"jogo.js": "75af8c76a7e0edfc0e97fa1510d70d50e4876806921446cf04e561557bd20204",
 "retratos.js": "840406919be24a0e2a9db16c9446d5c8a83a5b1a2793352beaa175a906b416dc",
-"tela.js": "34862bbd83f3aaae26fe8673698bfdecdfb44c736dcb2a9b64e4b6047b0a19d4"
+"tela.js": "cac4332e67e0c03296d3fb5edfc5ef3712f2bd4c04b9051ba22c6d735a96f0ee"
 }
 }
