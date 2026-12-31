@@ -321,11 +321,11 @@ function jornada(){const F=(a,b)=>clamp(a/b,0,1),no=q=>{const l=ARV.filter(n=>n[
 const jaVenceu=t=>s.vidas.some(v=>v.n>=(t+1)*EST);
 const chegou=t=>t<9&&s.vidas.some(v=>v.n>=t*EST+EST-1);
 // cicatriz: a alma que parou nesta tribulação a encontra mais fraca nas vidas seguintes, até vencer. Quem já venceu em outra vida a enfrenta inteira (a última não deixa cicatriz)
-const cicatriz=t=>chegou(t)&&!jaVenceu(t);
+const cicatriz=t=>chegou(t)&&!jaVenceu(t)&&!BAL.semCic.includes(t);
 const uniao=t=>(t===8||t===9&&!chegou(8))&&grI('f')>4&&grI('l')>4;
 const tetoV=(t,v=s.vidas.length)=>(BAL.teto[t]||[])[v]||1;
 // quanto a tribulação enfraquece na próxima vida para quem parar nela agora (0 se não enfraquece)
-const alivio=t=>{const v=s.vidas.length,p=tetoV(t,v+1);return Math.max(0,100-(p>1?p:BAL.cicatriz(t))/tetoV(t)*100)};
+const alivio=t=>{const v=s.vidas.length,p=tetoV(t,v+1);return Math.max(0,100-(p>1?p:BAL.semCic.includes(t)?1:BAL.cicatriz(t))/tetoV(t)*100)};
 const tribForca=t=>BAL.tribF[t]*tetoV(t)*Math.min(cicatriz(t)&&tetoV(t)===1?BAL.cicatriz(t):1,uniao(t)?BAL.uniao[t-8]:1)*(t===9?1+BAL.jornadaPeso*jornada().reduce((a,x)=>a+1-x[2],0):1);
 const TRIB=[['Tribulação do Vento','wind-hole',['vento']],['Tribulação do Fogo','flame-spin',['fogo']],['Tribulação do Trovão','lightning-storm',['raio']],['Demônio Interior','daemon-skull',['yin']],['Tribulação dos Nove Raios','lightning-trio',['raio']],['Sombra do Vazio','cowled',['yin']],['Eco do Eu','ghost-ally',['yin','yang']],['Ira do Céu','lightning-shout',['raio','yang']],['Guardião do Portão','temple-gate',['metal']],['O Nono Céu','sun-radiations',['yin','yang']]];
 const poeTrib=(e,t)=>{e.tb=t;e.nome=TRIB[t][0];e.ico=TRIB[t][1];e.el=[...TRIB[t][2]]};
