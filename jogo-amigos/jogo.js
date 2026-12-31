@@ -894,6 +894,13 @@ function voltaReal(){let v;try{v=localStorage.getItem(CHAVE+'-antes')}catch(e){}
 const PERF={antes(){if(s.nono)return false;if(!s.pf){if(!poeCopia())return false;s.pf=1}return true},
  set(el){const t=maior(),m1='machado',m2='chakram';
   for(const e of ESPACOS){const p=e==='mao1'?m1:e==='mao2'?m2:e.startsWith('anel')?'anel':e,v=s.eq[e];if(v&&!v.pf)s.bolsa.push(v);if(!p){delete s.eq[e];continue}const i=criaItem(p,t,0,el);i.r=2;i.up=10;i.fj=1;i.pf=1;s.eq[e]=i}sujo()},
+ // o melhor pet que existe antes do céu: 2 estrelas. Testa cada besta e fica com a que dá mais ☯
+ pet(){const id=s.prox++,p={id,i:0,e:2};s.pets=s.pets.filter(x=>!x.pf);s.pets.push(p);p.pf=1;s.pet=id;let b=[0,-1];BESTAS[9].forEach((_,i)=>{p.i=i;sujo();const v=calc().poder;if(v>b[1])b=[i,v]});p.i=b[0];sujo()},
+ // as 25 com 100 de favor, e ao lado a que dá mais ☯
+ comp(){COMP.forEach((_,k)=>{s.comp[k]=100});let b=[null,-1];COMP.forEach((_,k)=>{s.lado=k;sujo();const v=calc().poder;if(v>b[1])b=[k,v]});s.lado=b[0];sujo()},
+ // ramos Combate e Renascimento, menos os dois Despertares: esses são escolhidos à parte, pela vida
+ arvore(){for(const n of ARV)if((n[1]===1||n[1]===2)&&n[0]!=='r2'&&n[0]!=='r3')s.arv[n[0]]=n[5];sujo()},
+ altar(){for(const a of ALTAR)s.altar[a[0]]=ALTAR_TETO;sujo()},
  chakram(el){const i=criaItem('chakram',maior(),0,el);i.r=2;i.up=10;i.fj=1;s.bolsa.push(i);sujo()},
  terra(){for(const k in PREDIOS)s.pred[PREDIOS[k][4]+':'+k]=10;sujo()},
  man(el){const t=maior();for(const a of ['alma','corpo','mente']){const m=MAN.find(m=>m[0]===a&&m[2]===t&&m[3]===el&&!/0$/.test(m[4]))||MAN.find(m=>m[0]===a&&m[2]===t);if(!sabeMan(m[4]))aprendeMan(m[4]);if(s.man[m[4]])ativaMan(m[4],true)}sujo()},
